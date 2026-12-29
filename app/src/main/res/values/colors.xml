@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="classwake_blue_primary">#FF1664B9</color>
+    <color name="classwake_blue_surface">#FFF4F8FE</color>
+    <color name="classwake_blue_dark_surface">#FF0B1420</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

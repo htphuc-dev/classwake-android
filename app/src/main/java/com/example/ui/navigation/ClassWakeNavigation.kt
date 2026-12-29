@@ -1,0 +1,242 @@
+package com.example.ui.navigation
+
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.R
+import com.example.ui.model.AppRoute
+import com.example.ui.screens.AlarmsScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.ScheduleScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.viewmodel.ClassWakeUiState
+import com.example.ui.viewmodel.ClassWakeViewModel
+
+private data class NavTabItem(
+    val route: AppRoute,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+)
+
+private val navItems = listOf(
+    NavTabItem(AppRoute.HOME, Icons.Filled.Home, Icons.Outlined.Home),
+    NavTabItem(AppRoute.SCHEDULE, Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
+    NavTabItem(AppRoute.ALARMS, Icons.Filled.Alarm, Icons.Outlined.Alarm),
+    NavTabItem(AppRoute.SETTINGS, Icons.Filled.Settings, Icons.Outlined.Settings),
+)
+
+@Composable
+fun ClassWakeApp(
+    uiState: ClassWakeUiState,
+    viewModel: ClassWakeViewModel,
+    navController: NavHostController = rememberNavController(),
+) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+
+    val navigateToTab: (AppRoute) -> Unit = { target ->
+        navController.navigate(target.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= 600.dp
+
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing,
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (!useNavRail) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        tonalElevation = 3.dp,
+                    ) {
+                        navItems.forEach { item ->
+                            val selected = currentDestination?.hierarchy?.any {
+                                it.route == item.route.route
+                            } == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTab(item.route) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = stringResource(item.route.labelRes),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(item.route.labelRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                ),
+                                modifier = Modifier.testTag("nav_tab_${item.route.route}"),
+                            )
+                        }
+                    }
+                }
+            },
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                if (useNavRail) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        modifier = Modifier.fillMaxHeight(),
+                        header = {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .padding(top = 8.dp, bottom = 12.dp)
+                                    .size(44.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Alarm,
+                                        contentDescription = stringResource(R.string.cd_brand_logo),
+                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                            }
+                        },
+                    ) {
+                        Spacer(modifier = Modifier.weight(0.2f))
+                        navItems.forEach { item ->
+                            val selected = currentDestination?.hierarchy?.any {
+                                it.route == item.route.route
+                            } == true
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { navigateToTab(item.route) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = stringResource(item.route.labelRes),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(item.route.labelRes),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                    )
+                                },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                ),
+                                modifier = Modifier.testTag("rail_tab_${item.route.route}"),
+                            )
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+
+                NavHost(
+                    navController = navController,
+                    startDestination = AppRoute.HOME.route,
+                    enterTransition = { fadeIn(animationSpec = tween(220)) },
+                    exitTransition = { fadeOut(animationSpec = tween(180)) },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    composable(AppRoute.HOME.route) {
+                        HomeScreen(
+                            uiState = uiState,
+                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
+                            onNavigateToSchedule = { navigateToTab(AppRoute.SCHEDULE) },
+                            onNavigateToAlarms = { navigateToTab(AppRoute.ALARMS) },
+                            onNavigateToSettings = { navigateToTab(AppRoute.SETTINGS) },
+                        )
+                    }
+                    composable(AppRoute.SCHEDULE.route) {
+                        ScheduleScreen(
+                            uiState = uiState,
+                            onSelectWeekday = viewModel::selectWeekday,
+                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
+                        )
+                    }
+                    composable(AppRoute.ALARMS.route) {
+                        AlarmsScreen(
+                            uiState = uiState,
+                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
+                            onToggleAlarmPreview = viewModel::toggleAlarmPreview,
+                        )
+                    }
+                    composable(AppRoute.SETTINGS.route) {
+                        SettingsScreen(
+                            uiState = uiState,
+                            onSelectTheme = viewModel::setThemeMode,
+                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
+                            onAdjustPrepMinutes = viewModel::adjustPrepMinutes,
+                            onAdjustCommuteMinutes = viewModel::adjustCommuteMinutes,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

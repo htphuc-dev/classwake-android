@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClassWake</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_schedule">Lịch học</string>
+    <string name="nav_alarms">Báo thức</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Common / Sample mode -->
+    <string name="badge_sample_preview">Dữ liệu mẫu xem trước</string>
+    <string name="badge_sample_short">Mẫu</string>
+    <string name="badge_empty_short">Trống</string>
+    <string name="action_show_sample">Xem dữ liệu mẫu</string>
+    <string name="action_show_empty">Xem trạng thái trống</string>
+    <string name="status_coming_soon">Sắp ra mắt</string>
+    <string name="preview_only_tag">Chỉ xem trước</string>
+
+    <!-- Home screen -->
+    <string name="home_greeting">Chào buổi sáng</string>
+    <string name="home_subtitle">Chuẩn bị nhẹ nhàng cho ngày học mới</string>
+    <string name="home_wake_label">Giờ thức dậy dự kiến (mẫu)</string>
+    <string name="home_wake_placeholder">--:--</string>
+    <string name="home_wake_note_sample">Trước tiết đầu %1$d phút • Chưa đặt báo thức thật</string>
+    <string name="home_wake_note_empty">Chưa có lịch học để gợi ý giờ thức dậy</string>
+    <string name="home_next_class_label">Tiết học tiếp theo</string>
+    <string name="home_next_class_empty_title">Chưa có tiết học nào</string>
+    <string name="home_next_class_empty_desc">Thêm thời khóa biểu ở các bản cập nhật sau để xem tiết tiếp theo và giờ báo thức đề xuất.</string>
+    <string name="home_stat_prep_title">Thời gian chuẩn bị</string>
+    <string name="home_stat_prep_value">%1$d phút</string>
+    <string name="home_stat_prep_sub">Di chuyển %1$d phút</string>
+    <string name="home_stat_alarm_title">Báo thức hôm nay</string>
+    <string name="home_stat_alarm_value_on">%1$d mẫu đang bật</string>
+    <string name="home_stat_alarm_value_off">Chưa kích hoạt</string>
+    <string name="home_stat_alarm_sub">Bản xem trước giao diện</string>
+    <string name="home_today_schedule_title">Lịch học hôm nay (mẫu)</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_roadmap_title">Tính năng đang phát triển</string>
+    <string name="home_roadmap_ocr">Quét OCR lịch học</string>
+    <string name="home_roadmap_alarm">Báo thức thực tế</string>
+    <string name="home_roadmap_holiday">Đồng bộ ngày lễ</string>
+    <string name="home_hero_cd">Minh họa buổi sáng yên bình bên bàn học</string>
+    <string name="home_manage_alarms">Xem báo thức</string>
+
+    <!-- Schedule screen -->
+    <string name="schedule_title">Lịch học</string>
+    <string name="schedule_subtitle">Thời khóa biểu theo tuần</string>
+    <string name="schedule_banner_desc">Đang hiển thị thời khóa biểu mẫu để xem trước giao diện.</string>
+    <string name="schedule_empty_title">Chưa có lịch học</string>
+    <string name="schedule_empty_desc">Thời khóa biểu của bạn hiện đang trống. Chức năng nhập lịch thủ công và quét ảnh OCR sẽ có ở phiên bản tiếp theo.</string>
+    <string name="schedule_free_day_title">Không có tiết học</string>
+    <string name="schedule_free_day_desc">Hôm nay là ngày trống trong lịch mẫu. Bạn có thể chọn thứ khác để xem các môn học minh họa.</string>
+    <string name="schedule_empty_img_cd">Minh họa sổ thời khóa biểu đang trống</string>
+    <string name="schedule_class_count">%1$d tiết học</string>
+    <string name="schedule_room_prefix">Phòng %1$s</string>
+
+    <!-- Alarms screen -->
+    <string name="alarms_title">Báo thức</string>
+    <string name="alarms_subtitle">Lịch thức dậy theo ca học</string>
+    <string name="alarms_notice_banner">Bản xem trước giao diện — chưa đặt báo thức, chuông hay thông báo thật trên thiết bị.</string>
+    <string name="alarms_next_label">Báo thức dự kiến kế tiếp (mẫu)</string>
+    <string name="alarms_empty_title">Chưa có báo thức nào</string>
+    <string name="alarms_empty_desc">Báo thức tự động theo tiết học đầu ngày sẽ được hỗ trợ khi hoàn thiện tính năng báo thức hệ thống.</string>
+    <string name="alarms_empty_img_cd">Minh họa đồng hồ báo thức đang nghỉ</string>
+    <string name="alarms_none_enabled">Tất cả báo thức mẫu đang tắt</string>
+    <string name="alarms_lead_time">Trước tiết đầu %1$d phút</string>
+    <string name="alarms_switch_cd">Bật hoặc tắt báo thức mẫu lúc %1$s</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_subtitle">Tùy chỉnh giao diện ClassWake</string>
+    <string name="settings_section_appearance">Giao diện</string>
+    <string name="settings_theme_label">Chế độ màu sắc</string>
+    <string name="settings_theme_system">Hệ thống</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+
+    <string name="settings_section_preview">Chế độ xem trước</string>
+    <string name="settings_sample_toggle_title">Hiển thị dữ liệu mẫu</string>
+    <string name="settings_sample_toggle_desc">Bật để xem lịch học và báo thức minh họa. Tắt để kiểm tra trạng thái trống trên mọi màn hình.</string>
+
+    <string name="settings_section_routine">Thói quen buổi sáng (xem trước)</string>
+    <string name="settings_prep_time_title">Thời gian chuẩn bị</string>
+    <string name="settings_prep_time_desc">Thời gian thức dậy trước khi rời nhà (lưu tạm trong phiên)</string>
+    <string name="settings_commute_time_title">Thời gian di chuyển</string>
+    <string name="settings_commute_time_desc">Thời gian đi tới lớp ước tính (lưu tạm trong phiên)</string>
+    <string name="settings_minutes_format">%1$d phút</string>
+
+    <string name="settings_section_roadmap">Lộ trình phát triển</string>
+    <string name="settings_roadmap_ocr_title">Nhận diện lịch học bằng OCR</string>
+    <string name="settings_roadmap_ocr_desc">Chưa triển khai trong bản khung hiện tại</string>
+    <string name="settings_roadmap_alarm_title">Báo thức &amp; Thông báo hệ thống</string>
+    <string name="settings_roadmap_alarm_desc">Chưa xin quyền hay lập lịch báo thức thật</string>
+    <string name="settings_roadmap_holiday_title">Đồng bộ lịch nghỉ lễ</string>
+    <string name="settings_roadmap_holiday_desc">Không kết nối máy chủ hoặc API ngoài</string>
+
+    <string name="settings_section_about">Thông tin ứng dụng</string>
+    <string name="settings_about_version">Phiên bản 1.0 (Khung giao diện)</string>
+    <string name="settings_about_package">Mã gói: com.classwake.app</string>
+    <string name="settings_about_offline">Hoạt động ngoại tuyến • Không sử dụng khóa API</string>
+
+    <!-- Weekdays -->
+    <string name="day_mon_short">T2</string>
+    <string name="day_tue_short">T3</string>
+    <string name="day_wed_short">T4</string>
+    <string name="day_thu_short">T5</string>
+    <string name="day_fri_short">T6</string>
+    <string name="day_sat_short">T7</string>
+    <string name="day_sun_short">CN</string>
+
+    <string name="day_mon_full">Thứ Hai</string>
+    <string name="day_tue_full">Thứ Ba</string>
+    <string name="day_wed_full">Thứ Tư</string>
+    <string name="day_thu_full">Thứ Năm</string>
+    <string name="day_fri_full">Thứ Sáu</string>
+    <string name="day_sat_full">Thứ Bảy</string>
+    <string name="day_sun_full">Chủ Nhật</string>
+
+    <!-- Sample Data Badge / Session types -->
+    <string name="session_type_lecture">Lý thuyết</string>
+    <string name="session_type_lab">Thực hành</string>
+    <string name="session_type_seminar">Thảo luận</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_brand_logo">Biểu tượng ứng dụng ClassWake</string>
+    <string name="cd_class_time">Giờ học</string>
+    <string name="cd_alarm_status">Trạng thái báo thức</string>
+    <string name="cd_theme_option">Tùy chọn giao diện</string>
+    <string name="cd_info_notice">Thông tin bản xem trước</string>
+    <string name="cd_increase_time">Tăng 5 phút</string>
+    <string name="cd_decrease_time">Giảm 5 phút</string>
+</resources>
