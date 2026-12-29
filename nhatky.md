@@ -2,14 +2,32 @@
 
 ## Giai đoạn 1 — Lên ý tưởng và thiết kế
 
-Đã chọn ý tưởng chuyển ảnh thời khóa biểu thành báo thức theo lịch học. Qua trao đổi với AI, bổ sung cách tính giờ thức dậy, bỏ qua ngày nghỉ, nhiệm vụ tắt chuông, nhắc lịch tối và nhắc kiểm tra tuần mới.
+Chọn ý tưởng chuyển ảnh thời khóa biểu thành báo thức cá nhân hóa. Qua trao đổi với AI, bổ sung cách tính giờ thức dậy, nhiệm vụ tắt chuông, nhắc lịch tối, nhắc tuần mới và tự áp dụng ngày nghỉ khi có dữ liệu.
 
-Đã clone repo và viết đặc tả, màn hình, luồng sử dụng, kiến trúc và kế hoạch triển khai. Prompt dự kiến nằm ở [docs/ai-prompt.md](docs/ai-prompt.md).
+Đã clone repo và viết đặc tả, kiến trúc, mô hình dữ liệu, luồng màn hình và kế hoạch trong [docs](docs/requirements.md).
 
-## Minh chứng cần bổ sung
-- Ảnh trao đổi ý tưởng và prompt thực tế.
-- Ảnh sinh mã nguồn trong Google AI Studio.
-- Ảnh GitHub, Android Studio build và ứng dụng chạy trên thiết bị.
+## Giai đoạn 2 — Khởi tạo khung Android
 
-## Giai đoạn tiếp theo
-Ghi lại thao tác thực tế, kết quả, lỗi và cách xử lý khi sinh mã nguồn, build và chạy thử. Chèn ảnh bằng đường dẫn tương đối khi đã có ảnh.
+1. Mở Google AI Studio, chọn Build an Android app và gửi [prompt khởi tạo](docs/scaffold-prompt.md).
+2. AI Studio sinh dự án Kotlin và Compose với bốn màn hình. Tải ZIP và tích hợp vào repo hiện tại.
+3. Điều chỉnh Gradle để dùng cấu hình Android Studio cục bộ, bỏ cấu hình dịch vụ và ký ứng dụng riêng của môi trường AI Studio.
+4. Chạy assembleDebug và testDebugUnitTest. Lần đầu test mẫu thiếu thư viện Robolectric. Thay bằng test trạng thái ViewModel và chạy lại thành công.
+5. Cài APK debug vào máy ảo Medium Phone API 37.0 và kiểm tra điều hướng bốn màn hình.
+
+### Ảnh chạy thử
+
+![Trang chủ](docs/images/home.png)
+
+![Lịch học](docs/images/schedule.png)
+
+![Báo thức](docs/images/alarms.png)
+
+![Cài đặt](docs/images/settings.png)
+
+### Giới hạn hiện tại
+
+Dữ liệu và báo thức là bản xem trước. Chưa triển khai OCR, báo thức hệ thống, ngày nghỉ tự động và thông báo. Cần bổ sung ảnh chụp AI Studio và Android Studio khi thu thập minh chứng nộp bài.
+
+## Các bước tiếp theo
+
+Triển khai lịch học, OCR, báo thức và nhắc lịch theo [kế hoạch](docs/implementation-plan.md). Ghi kết quả kiểm thử thực tế sau mỗi giai đoạn.
