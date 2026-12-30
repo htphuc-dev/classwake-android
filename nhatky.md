@@ -77,3 +77,12 @@ Bản dựng và 36 kiểm thử đạt. Trên máy ảo API 37, đã đặt nh�
 ![Thông báo nhắc tối](docs/images/reminder-delivered.png)
 
 ![Tổng quan tuần sau](docs/images/next-week.png)
+## Giai đoạn 7 — Rà soát và hoàn thiện
+
+AI Studio đã sửa việc lưu danh sách đồ rỗng và kiểm tra lại giờ của nhắc gộp khi cấu hình thay đổi. Đã bổ sung kiểm thử hồi quy. Kết quả cuối có 39 kiểm thử đạt, 0 lỗi, 0 bỏ qua trước lần dựng xác nhận cuối.
+
+Trên máy ảo đã kiểm tra nhận ảnh minh họa, sửa và xác nhận lưu vào Room, sau đó xóa mục thử. Đã nhận thông báo nhắc tối và chạm mở lịch ngày mai. Đã thử chuông khi khóa màn hình và báo lại. Đã tắt báo thức tự động trên máy ảo sau thử nghiệm để tránh chuông từ lịch mẫu.
+
+Ảnh trường thật chưa có. Chưa xác nhận trên điện thoại thật, sau khởi động lại và trong chế độ tiết kiệm pin. Nhắc qua WorkManager có thể trễ. Ngày học gốc của buổi học bù hiện dùng làm ghi chú, cần nhập ngày nghỉ hoặc tắt buổi gốc nếu muốn hủy chuông tương ứng.
+
+Hướng dẫn kiểm tra nằm tại [hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md).

@@ -61,3 +61,5 @@ Tài liệu này là nguồn quy tắc cho việc triển khai và kiểm thử 
 - Bản đầu hỗ trợ một mẫu thời khóa biểu thực tế của trường. Cần ảnh mẫu cùng bố cục, bảng giờ tiết, cách đánh số tuần và cách ghi tuần chẵn/lẻ, phòng học.
 - Chọn ảnh, OCR lấy chữ và tọa độ, phân tích theo mẫu, đánh dấu trường chưa rõ và hiển thị bản nháp.
 - Người dùng sửa và xác nhận trước khi lưu. Nếu không nhận diện được mẫu, cho nhập thủ công.
+
+Ngày học gốc trong thông tin học bù dùng để ghi chú. Để hủy buổi gốc, người dùng nhập ngày nghỉ hoặc tắt buổi tương ứng. Buổi học bù đã xác nhận vẫn được tính riêng.

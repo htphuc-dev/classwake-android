@@ -497,4 +497,85 @@ class ReminderPlanEngineTest {
         assertEquals(ReminderKind.WEEKLY, fromTuesday.first().kind)
         assertEquals(SimpleDate.parseIso("2026-09-13"), fromTuesday.first().triggerDate)
     }
+
+    @Test
+    fun `merged reminder is skipped safely when evening and weekly times no longer match`() {
+        val divergedConfig = ReminderConfigEntity(
+            eveningEnabled = true,
+            eveningTime = "21:00",
+            weeklyEnabled = true,
+            weeklyTime = "20:00",
+        )
+
+        val divergedDecision = ReminderPlanEngine.evaluateAtFireTime(
+            fireDate = sunday,
+            requestedKind = ReminderKind.MERGED,
+            config = divergedConfig,
+            hasNotificationPermission = true,
+            semester = semester,
+            campuses = campuses,
+            classes = listOf(mondayClass),
+            holidays = emptyList(),
+            makeups = emptyList(),
+            wakeProfile = profile,
+            alarmOverrides = emptyList(),
+            checklists = emptyList(),
+        )
+        assertFalse(divergedDecision.shouldSend)
+        assertNotNull(divergedDecision.skipReason)
+
+        // Even if weekly toggle was turned off while times diverged, stale MERGED run must not fire early
+        val oneDisabledDiverged = ReminderPlanEngine.evaluateAtFireTime(
+            fireDate = sunday,
+            requestedKind = ReminderKind.MERGED,
+            config = divergedConfig.copy(weeklyEnabled = false),
+            hasNotificationPermission = true,
+            semester = semester,
+            campuses = campuses,
+            classes = listOf(mondayClass),
+            holidays = emptyList(),
+            makeups = emptyList(),
+            wakeProfile = profile,
+            alarmOverrides = emptyList(),
+            checklists = emptyList(),
+        )
+        assertFalse(oneDisabledDiverged.shouldSend)
+        assertNotNull(oneDisabledDiverged.skipReason)
+
+        // Invalid time string also skips safely
+        val invalidTimeDecision = ReminderPlanEngine.evaluateAtFireTime(
+            fireDate = sunday,
+            requestedKind = ReminderKind.MERGED,
+            config = divergedConfig.copy(eveningTime = "25:99"),
+            hasNotificationPermission = true,
+            semester = semester,
+            campuses = campuses,
+            classes = listOf(mondayClass),
+            holidays = emptyList(),
+            makeups = emptyList(),
+            wakeProfile = profile,
+            alarmOverrides = emptyList(),
+            checklists = emptyList(),
+        )
+        assertFalse(invalidTimeDecision.shouldSend)
+        assertNotNull(invalidTimeDecision.skipReason)
+
+        // Equivalent minute formats ("8:00" vs "08:00") still count as equal and merge
+        val equivalentDecision = ReminderPlanEngine.evaluateAtFireTime(
+            fireDate = sunday,
+            requestedKind = ReminderKind.MERGED,
+            config = divergedConfig.copy(eveningTime = "8:00", weeklyTime = "08:00"),
+            hasNotificationPermission = true,
+            semester = semester,
+            campuses = campuses,
+            classes = listOf(mondayClass),
+            holidays = emptyList(),
+            makeups = emptyList(),
+            wakeProfile = profile,
+            alarmOverrides = emptyList(),
+            checklists = emptyList(),
+        )
+        assertTrue(equivalentDecision.shouldSend)
+        assertEquals(ReminderKind.MERGED, equivalentDecision.kind)
+    }
 }

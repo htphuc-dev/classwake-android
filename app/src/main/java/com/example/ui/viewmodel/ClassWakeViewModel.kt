@@ -413,16 +413,22 @@ class ClassWakeViewModel(
     fun saveSubjectChecklist(subjectName: String, itemsNewline: String) {
         val key = ReminderPlanEngine.normalizeSubjectKey(subjectName)
         if (key.isEmpty()) return
+        val displayName = subjectName.trim()
         val cleanedItems = itemsNewline.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
         viewModelScope.launch {
-            repository.saveSubjectChecklist(
-                SubjectChecklistEntity(
-                    subjectKey = key,
-                    subjectDisplayName = subjectName.trim(),
-                    itemsNewline = cleanedItems,
-                ),
-            )
-            postMessage("Đã lưu danh sách đồ cần mang cho \"$subjectName\".")
+            if (cleanedItems.isEmpty()) {
+                repository.deleteSubjectChecklist(key)
+                postMessage("Đã xóa danh sách đồ cần mang cho \"$displayName\".")
+            } else {
+                repository.saveSubjectChecklist(
+                    SubjectChecklistEntity(
+                        subjectKey = key,
+                        subjectDisplayName = displayName,
+                        itemsNewline = cleanedItems,
+                    ),
+                )
+                postMessage("Đã lưu danh sách đồ cần mang cho \"$displayName\".")
+            }
         }
     }
 

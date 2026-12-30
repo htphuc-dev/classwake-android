@@ -37,3 +37,4 @@ Kiểm tra trên điện thoại thật khi có thể vì máy ảo có thể kh
 4. Đổi giờ nhắc Chủ nhật và mở Tổng quan tuần sau. Kiểm tra đường sửa lịch, ngày nghỉ và học bù.
 5. Đặt hai nhắc trùng giờ Chủ nhật để kiểm tra thông báo gộp và nút xem ngày mai. Tắt quyền thông báo để kiểm tra trạng thái.
 6. Sau khi thử, trả giờ nhắc về 21:00 và 20:00 hoặc tắt nhắc thử.
+Ảnh thử có sẵn tại [thời khóa biểu minh họa](test-fixtures/classwake-timetable-sample.png). Sau khi chọn ảnh, kiểm tra hai môn Toán rời rạc và Lập trình Java, phòng và tuần. Bảng giờ tiết minh họa cần được điều chỉnh theo trường.

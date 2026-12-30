@@ -50,6 +50,7 @@ Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel và StateFlow
 - [Kiểm thử](docs/testing-plan.md)
 - [Prompt AI Studio đã gửi](docs/ai-studio-prompts.md)
 - [Hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md)
+- [Kết quả xác nhận](docs/verification.md)
 - [Prompt khởi tạo](docs/scaffold-prompt.md)
 - [Nhật ký](nhatky.md)
 

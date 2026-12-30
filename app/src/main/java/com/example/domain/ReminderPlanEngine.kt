@@ -73,11 +73,16 @@ object ReminderPlanEngine {
     fun buildDedupKey(kind: ReminderKind, date: SimpleDate): String =
         "${kind.name}|${date.toIsoString()}"
 
+    fun areReminderTimesEqual(config: ReminderConfigEntity): Boolean {
+        val eveningMinutes = parseMinutesOfDay(config.eveningTime) ?: return false
+        val weeklyMinutes = parseMinutesOfDay(config.weeklyTime) ?: return false
+        return eveningMinutes == weeklyMinutes
+    }
+
     fun isSameTimeCollision(config: ReminderConfigEntity): Boolean =
         config.eveningEnabled &&
             config.weeklyEnabled &&
-            parseMinutesOfDay(config.eveningTime) != null &&
-            parseMinutesOfDay(config.eveningTime) == parseMinutesOfDay(config.weeklyTime)
+            areReminderTimesEqual(config)
 
     fun buildNextWeekOverview(
         fromDate: SimpleDate,
@@ -296,6 +301,13 @@ object ReminderPlanEngine {
                 ReminderKind.WEEKLY
             }
             ReminderKind.MERGED -> {
+                if (!areReminderTimesEqual(config)) {
+                    return skipped(
+                        requestedKind,
+                        fireDate,
+                        "Giờ nhắc tối và nhắc Chủ nhật không còn trùng nhau; bỏ qua nhắc gộp cũ để đồng bộ lại.",
+                    )
+                }
                 when {
                     eveningValid && hasClassesTomorrow && weeklyValid -> ReminderKind.MERGED
                     weeklyValid -> ReminderKind.WEEKLY

@@ -244,7 +244,7 @@
     <string name="field_end_date_iso">Ngày kết thúc (YYYY-MM-DD) *</string>
     <string name="field_optional_start_date">Từ ngày (tùy chọn, YYYY-MM-DD)</string>
     <string name="field_optional_end_date">Đến ngày (tùy chọn, YYYY-MM-DD)</string>
-    <string name="field_replaces_date">Bù cho ngày (tùy chọn, YYYY-MM-DD)</string>
+    <string name="field_replaces_date">Ngày học gốc (tùy chọn, YYYY-MM-DD)</string>
     <string name="field_holiday_title">Tên ngày nghỉ *</string>
     <string name="field_holiday_range">Nghỉ nhiều ngày</string>
     <string name="field_makeup_confirmed">Đã xác nhận buổi học bù</string>
@@ -417,4 +417,5 @@
     <string name="next_week_days_title">Chi tiết từng ngày</string>
     <string name="next_week_free_day">Không có lịch học</string>
     <string name="next_week_overlap_banner">Phát hiện %1$d cảnh báo trùng giờ trong tuần sau.</string>
+    <string name="makeup_original_date_note">Ngày gốc dùng để ghi chú. Nếu buổi gốc được nghỉ, hãy nhập ngày nghỉ hoặc tắt buổi tương ứng.</string>
 </resources>

@@ -168,8 +168,19 @@ class TimetableRepository(
     suspend fun saveReminderConfig(config: ReminderConfigEntity) =
         reminderConfigDao.upsert(config.copy(id = 1))
 
-    suspend fun saveSubjectChecklist(entity: SubjectChecklistEntity) =
-        subjectChecklistDao.upsert(entity)
+    suspend fun saveSubjectChecklist(entity: SubjectChecklistEntity) {
+        val cleanedItems = entity.itemList()
+        if (cleanedItems.isEmpty()) {
+            subjectChecklistDao.deleteByKey(entity.subjectKey)
+        } else {
+            subjectChecklistDao.upsert(
+                entity.copy(
+                    subjectDisplayName = entity.subjectDisplayName.trim(),
+                    itemsNewline = cleanedItems.joinToString("\n"),
+                ),
+            )
+        }
+    }
 
     suspend fun deleteSubjectChecklist(subjectKey: String) =
         subjectChecklistDao.deleteByKey(subjectKey)
