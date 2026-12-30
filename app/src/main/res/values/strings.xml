@@ -139,6 +139,7 @@
     <string name="ringing_snooze_remaining">Báo lại %1$d phút (còn %2$d/%3$d lần)</string>
     <string name="ringing_snooze_exhausted">Đã dùng hết %1$d lần báo lại — vui lòng tắt chuông.</string>
     <string name="ringing_math_title">Giải toán để tắt chuông</string>
+    <string name="ringing_challenge_loading">Đang tải cài đặt tắt chuông…</string>
     <string name="ringing_math_hint">Nhập đáp án</string>
     <string name="ringing_math_wrong">Đáp án chưa đúng, vui lòng thử lại.</string>
     <string name="ringing_math_submit">Trả lời &amp; Tắt chuông</string>
@@ -204,7 +205,7 @@
 
     <string name="settings_section_data">Dữ liệu lịch học</string>
     <string name="settings_data_stats">%1$d môn học • %2$d cơ sở • %3$d nghỉ lễ • %4$d học bù</string>
-    <string name="settings_data_desc">Lịch và tùy chọn được lưu trên điện thoại. Bạn có thể xóa lịch khi không còn cần.</string>
+    <string name="settings_data_desc">Lịch và tùy chọn được lưu trên điện thoại. Nút Xóa lịch học sẽ xóa môn học, ngày nghỉ, học bù, tùy chỉnh báo thức và hủy chuông đã đặt; cơ sở, học kỳ, hồ sơ thức dậy, nhắc lịch và đồ cần mang vẫn được giữ.</string>
 
     <string name="settings_section_roadmap">Lộ trình phát triển</string>
     <string name="settings_roadmap_ocr_title">Nhận diện lịch học bằng OCR</string>
@@ -213,7 +214,7 @@
     <string name="settings_roadmap_holiday_desc">Hiện quản lý nghỉ lễ cục bộ thủ công; nhắc lịch tự động đã hoạt động</string>
 
     <string name="settings_section_about">Thông tin ứng dụng</string>
-    <string name="settings_about_version">Phiên bản 1.2</string>
+    <string name="settings_about_version">Phiên bản %1$s</string>
     <string name="settings_about_package">Mã gói: com.classwake.app</string>
     <string name="settings_about_offline">Lịch được lưu trên điện thoại</string>
 
@@ -426,9 +427,39 @@
     <string name="extra_data">Dữ liệu lịch học</string>
     <string name="extra_data_desc">Lịch được lưu trên thiết bị. Quản lý hoặc xóa lịch ở phần bên dưới.</string>
     <string name="extra_about">Giới thiệu ClassWake</string>
-    <string name="extra_about_desc">ClassWake %1$s\nỨng dụng lịch học và báo thức dành cho sinh viên. Mã nguồn và giấy phép MIT có trong kho GitHub ClassWake.</string>
+    <string name="extra_about_desc">Biến ảnh thời khóa biểu thành báo thức đi học.</string>
     <string name="extra_privacy">Quyền riêng tư</string>
-    <string name="extra_privacy_desc">Ảnh được đọc trên điện thoại. Lịch và tùy chọn được lưu trên thiết bị. Việc sao lưu phụ thuộc vào cài đặt điện thoại.</string>
+    <string name="extra_privacy_desc">Xem chi tiết cách ứng dụng xử lý ảnh, dữ liệu cục bộ, ML Kit, sao lưu và các quyền Android.</string>
+    <string name="about_tagline">Biến ảnh thời khóa biểu thành báo thức đi học</string>
+    <string name="about_version_format">Phiên bản %1$s</string>
+    <string name="about_feedback_button">Góp ý / báo lỗi trên GitHub</string>
+    <string name="about_open_link_error">Không mở được trình duyệt để truy cập liên kết.</string>
+    <string name="about_contact_title">Nhà phát triển &amp; liên hệ</string>
+    <string name="about_contact_body">Dự án ClassWake được quản lý trên kho GitHub công khai (htphuc-dev/classwake-android). Email liên hệ trực tiếp chưa được cấu hình trong bản này; vui lòng gửi góp ý hoặc báo lỗi qua GitHub Issues bên dưới.</string>
+    <string name="about_guide_title">Hướng dẫn nhanh</string>
+    <string name="about_guide_body">1. Vào mục Lịch học → Nhập từ ảnh để chọn ảnh thời khóa biểu qua trình chọn ảnh Android.\n2. Kiểm tra kỹ bản nháp (môn, thứ, giờ, phòng, cơ sở, quy tắc tuần) và sửa nếu cần trước khi bấm xác nhận lưu.\n3. Khi được hỏi, cấp quyền Thông báo, Báo thức chính xác (và hiển thị toàn màn hình trên Android 14+ nếu hệ thống yêu cầu) để chuông và nhắc lịch hoạt động đầy đủ.</string>
+    <string name="about_warnings_title">Lưu ý quan trọng</string>
+    <string name="about_warnings_body">• Kết quả đọc ảnh tự động (OCR) có thể nhận diện sai; luôn kiểm tra lại trước khi lưu lịch và đặt báo thức.\n• Chế độ tiết kiệm pin hoặc giới hạn chạy nền của điện thoại có thể làm thông báo nhắc tối và nhắc Chủ nhật đến muộn.</string>
+    <string name="about_licenses_title">Giấy phép mã nguồn mở &amp; thư viện</string>
+    <string name="about_licenses_body">• ClassWake: Giấy phép MIT (tham khảo kho GitHub của dự án).\n• Phông chữ Be Vietnam Pro và JetBrains Mono: SIL Open Font License 1.1.\n• AndroidX &amp; Jetpack Compose (Core, Activity, Compose, Lifecycle, Navigation, Room, WorkManager, ExifInterface): Apache License 2.0.\n• Kotlin Coroutines: Apache License 2.0.\n• Coil Compose (2.7.0): Apache License 2.0.\n• Google ML Kit Text Recognition (16.0.1): Điều khoản dịch vụ Google ML Kit (SDK độc quyền, không phải mã nguồn mở).</string>
+    <string name="privacy_draft_notice">Bản nháp trong ứng dụng — chưa công bố công khai và chưa xác nhận sẵn sàng phát hành trên Google Play.</string>
+    <string name="privacy_updated_label">Ngày cập nhật: [Chủ dự án cần điền ngày cập nhật trước khi phát hành]</string>
+    <string name="privacy_section_images_title">1. Ảnh thời khóa biểu &amp; OCR</string>
+    <string name="privacy_section_images_body">Ảnh được chọn bằng trình chọn ảnh hệ thống Android (không yêu cầu quyền đọc toàn bộ thư viện ảnh). Ảnh chỉ được giải mã tạm trong bộ nhớ RAM để xem trước và nhận diện chữ trên thiết bị; ứng dụng không lưu ảnh xuống bộ nhớ máy, không ghi vào cơ sở dữ liệu và không tải ảnh lên máy chủ riêng. Ảnh xem trước được giải phóng khi rời màn hình nhập ảnh.</string>
+    <string name="privacy_section_storage_title">2. Dữ liệu cục bộ &amp; mục đích sử dụng</string>
+    <string name="privacy_section_storage_body">Dữ liệu được lưu cục bộ trong cơ sở dữ liệu Room (classwake_local.db, phiên bản 3): môn học, cơ sở, học kỳ, hồ sơ thức dậy, ngày nghỉ, học bù, tùy chỉnh báo thức riêng, buổi đã tắt, báo thức đã đặt, cấu hình nhắc lịch và danh sách đồ cần mang theo môn. Ngoài ra, ứng dụng dùng SharedPreferences cho âm thanh báo thức (alarm_audio) và ngôn ngữ hiển thị (app_language). Dữ liệu chỉ phục vụ hiển thị lịch, tính giờ thức dậy, đặt báo thức và gửi nhắc lịch cục bộ.</string>
+    <string name="privacy_section_backend_title">3. Tài khoản, máy chủ &amp; quảng cáo</string>
+    <string name="privacy_section_backend_body">Dựa trên mã nguồn hiện tại, ClassWake không có tài khoản hay đăng nhập, không có máy chủ riêng lưu dữ liệu thời khóa biểu, không tích hợp SDK quảng cáo và không tự tích hợp SDK phân tích hành vi người dùng.</string>
+    <string name="privacy_section_mlkit_title">4. Google ML Kit Text Recognition</string>
+    <string name="privacy_section_mlkit_body">Việc nhận diện chữ diễn ra trên thiết bị bằng Google ML Kit Text Recognition (16.0.1); ClassWake không gửi ảnh hay kết quả nhận diện lên máy chủ Google. Tuy nhiên, thư viện ML Kit có thể gửi số liệu kỹ thuật về hiệu năng và mức sử dụng API tới Google, và có thể liên hệ máy chủ Google để lấy bản cập nhật hoặc thông tin tương thích. Đây là số liệu kỹ thuật của SDK, không phải nội dung thời khóa biểu của bạn. Vì vậy ứng dụng không khẳng định hoàn toàn không truyền dữ liệu ra ngoài.</string>
+    <string name="privacy_section_backup_title">5. Sao lưu Android (allowBackup)</string>
+    <string name="privacy_section_backup_body">AndroidManifest.xml hiện đặt allowBackup=\"true\". Hai tệp backup_rules.xml (Android 11 trở xuống) và data_extraction_rules.xml (Android 12 trở lên) hiện chưa có quy tắc include/exclude riêng (đang để khối rỗng hoặc dòng mẫu chú thích). Do đó, tùy phiên bản Android và cài đặt sao lưu của thiết bị, dữ liệu cục bộ (như classwake_local.db và SharedPreferences) có thể được Android tự động sao lưu hoặc chuyển sang máy mới. Không thể khẳng định toàn bộ dữ liệu luôn được sao lưu hay hoàn toàn không được sao lưu.</string>
+    <string name="privacy_section_permissions_title">6. Quyền trong ứng dụng</string>
+    <string name="privacy_section_permissions_body">• Quyền người dùng có thể cần cấp/bật: POST_NOTIFICATIONS (Android 13+, hiển thị báo thức &amp; nhắc lịch), SCHEDULE_EXACT_ALARM (Android 12+, đặt chuông chính xác), và USE_FULL_SCREEN_INTENT (Android 14+ có thể cần cấp để mở màn reo toàn màn hình).\n• Quyền hệ thống cấp sẵn khi cài (không cần bật thủ công): RECEIVE_BOOT_COMPLETED (khôi phục báo thức và nhắc lịch sau khi khởi động lại), VIBRATE (rung khi reo), WAKE_LOCK (giữ CPU ngắn hạn để phát chuông), FOREGROUND_SERVICE và FOREGROUND_SERVICE_MEDIA_PLAYBACK (chạy dịch vụ phát âm thanh báo thức).\n• Quyền do thư viện tự gộp vào manifest: INTERNET và ACCESS_NETWORK_STATE (từ WorkManager và transport của ML Kit), cùng quyền nội bộ DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION của AndroidX.</string>
+    <string name="privacy_section_delete_title">7. Xóa dữ liệu &amp; gỡ cài đặt</string>
+    <string name="privacy_section_delete_body">Nút “Xóa lịch học” trong Cài đặt xóa môn học, ngày nghỉ, lịch học bù, tùy chỉnh báo thức và buổi đã tắt, đồng thời hủy báo thức đã đặt và đồng bộ lại nhắc lịch. Thao tác này hiện không xóa cơ sở, học kỳ, hồ sơ thức dậy, cấu hình nhắc lịch, danh sách đồ cần mang hoặc SharedPreferences. Gỡ cài đặt hoặc xóa dữ liệu ứng dụng sẽ xóa dữ liệu cục bộ trên máy, nhưng bản sao lưu Android có thể vẫn còn tùy cài đặt hệ thống.</string>
+    <string name="privacy_section_contact_title">8. Liên hệ</string>
+    <string name="privacy_section_contact_body">Chưa có email liên hệ trực tiếp được cấu hình trong ứng dụng. Bạn có thể gửi góp ý hoặc câu hỏi qua GitHub Issues bên dưới.\nEmail dự kiến: [Chủ dự án cần bổ sung trước khi phát hành]</string>
 <string name="ringing_notification_title">Dậy đi học! %1$s</string><string name="ringing_view_session">Xem lịch cả buổi</string><string name="ringing_session_title">Lịch học trong buổi</string>
     <string name="import_date_title">Khoảng ngày áp dụng</string>
     <string name="import_date_help">Mặc định là một tuần. Nếu ảnh chỉ có lịch vài ngày, hãy chọn ngày bắt đầu và số ngày tương ứng.</string>
