@@ -63,3 +63,5 @@ Tài liệu này là nguồn quy tắc cho việc triển khai và kiểm thử 
 - Người dùng sửa và xác nhận trước khi lưu. Nếu không nhận diện được mẫu, cho nhập thủ công.
 
 Ngày học gốc trong thông tin học bù dùng để ghi chú. Để hủy buổi gốc, người dùng nhập ngày nghỉ hoặc tắt buổi tương ứng. Buổi học bù đã xác nhận vẫn được tính riêng.
+
+Màn reo hiển thị môn đầu tiên theo giờ bắt đầu, giờ học và phòng/cơ sở. Khi có nhiều môn trong buổi, nút Xem lịch cả buổi mở danh sách. Có thể mở rộng thông báo để xem các môn trong buổi.

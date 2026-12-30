@@ -429,4 +429,5 @@
     <string name="extra_about_desc">ClassWake %1$s\nỨng dụng lịch học và báo thức dành cho sinh viên. Mã nguồn và giấy phép MIT có trong kho GitHub ClassWake.</string>
     <string name="extra_privacy">Quyền riêng tư</string>
     <string name="extra_privacy_desc">Ảnh được nhận dạng trên thiết bị. Lịch và tùy chọn được lưu cục bộ. Sao lưu thiết bị có thể phụ thuộc cài đặt Android.</string>
+<string name="ringing_notification_title">Dậy đi học! %1$s</string><string name="ringing_view_session">Xem lịch cả buổi</string><string name="ringing_session_title">Lịch học trong buổi</string>
 </resources>

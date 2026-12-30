@@ -77,8 +77,9 @@ object AlarmNotifications {
 
         return NotificationCompat.Builder(context, CHANNEL_RINGING)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(title)
-            .setContentText(subtitle)
+            .setContentTitle(context.getString(R.string.ringing_notification_title, title))
+            .setContentText(subtitle.substringBefore("\n"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(subtitle.substringAfter("\n", subtitle)))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

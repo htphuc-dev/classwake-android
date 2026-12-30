@@ -334,7 +334,7 @@ object AlarmPlanEngine {
             snoozeCount = 0,
             parentAlarmKey = null,
             title = firstClass?.subject ?: "Ca học tại ${planned.group.campusName}",
-            subtitle = "${planned.group.campusName} • ${planned.group.firstStartTime}–${planned.group.lastEndTime}",
+            subtitle = AlarmSessionSummary.format(planned.group),
             classDateIso = planned.group.date.toIsoString(),
             wakeDateIso = planned.wakeDate.toIsoString(),
             wakeTime = planned.wakeTime,

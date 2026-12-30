@@ -218,6 +218,7 @@ private fun AlarmRingingScreen(
     onSnooze: () -> Unit,
     onEmergencyStop: () -> Unit,
 ) {
+    var showSessionDetails by remember { mutableStateOf(false) }
     var challenge by remember { mutableStateOf(MathChallenge.generate()) }
     var answerInput by remember { mutableStateOf("") }
     var answerError by remember { mutableStateOf(false) }
@@ -237,6 +238,20 @@ private fun AlarmRingingScreen(
         }
     }
 
+    if (showSessionDetails) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showSessionDetails = false },
+            title = { Text(stringResource(R.string.ringing_session_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(subtitle.substringAfter("\n", subtitle))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSessionDetails = false }) { Text(stringResource(R.string.action_close)) }
+            },
+        )
+    }
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -283,19 +298,16 @@ private fun AlarmRingingScreen(
                 if (subtitle.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = subtitle,
+                        text = subtitle.substringBefore("\n"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }
-                if (campusName.isNotBlank()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = campusName,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                if (subtitle.contains("\n")) {
+                    TextButton(onClick = { showSessionDetails = true }) {
+                        Text(stringResource(R.string.ringing_view_session))
+                    }
                 }
             }
 
