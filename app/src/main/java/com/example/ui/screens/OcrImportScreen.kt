@@ -547,23 +547,6 @@ fun OcrImportScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Text(stringResource(R.string.ocr_clear_image))
                                     }
-                                } else {
-                                    OutlinedButton(
-                                        onClick = {
-                                            val demo = OcrGridParser.buildDemoSnapshotForTesting()
-                                            lastSnapshot = demo
-                                            runParser(demo, gridConfig)
-                                        },
-                                        enabled = !isProcessing,
-                                        shape = CircleShape,
-                                        modifier = Modifier
-                                            .heightIn(min = 48.dp)
-                                            .testTag("ocr_load_demo_button"),
-                                    ) {
-                                        Icon(Icons.Outlined.Science, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(stringResource(R.string.ocr_load_demo))
-                                    }
                                 }
                             }
                         }

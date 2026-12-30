@@ -209,11 +209,9 @@ fun HomeScreen(
                         imageContentDescription = stringResource(R.string.schedule_empty_img_cd),
                         title = stringResource(R.string.home_next_class_empty_title),
                         description = stringResource(R.string.home_next_class_empty_desc),
-                        actionLabel = stringResource(R.string.action_load_sample),
-                        onActionClick = onLoadSampleTimetable,
-                        secondaryActionLabel = stringResource(R.string.home_add_class),
-                        onSecondaryActionClick = onNavigateToSchedule,
-                        actionTestTag = "home_load_sample_button",
+                        actionLabel = stringResource(R.string.home_add_class),
+                        onActionClick = onNavigateToSchedule,
+                        actionTestTag = "home_add_class_button",
                     )
                 }
             } else {

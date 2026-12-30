@@ -136,35 +136,6 @@ fun AlarmsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(
-                        onClick = {
-                            val sample = nextAlarm
-                            val testIntent = Intent(context, AlarmPlaybackService::class.java).apply {
-                                action = AlarmPlaybackService.ACTION_START_RINGING
-                                putExtra(AlarmScheduler.EXTRA_ALARM_KEY, "test_preview")
-                                putExtra(AlarmScheduler.EXTRA_REQUEST_CODE, 9999)
-                                putExtra(
-                                    AlarmScheduler.EXTRA_TITLE,
-                                    sample?.group?.occurrences?.firstOrNull()?.subject ?: "Thử chuông ClassWake",
-                                )
-                                putExtra(
-                                    AlarmScheduler.EXTRA_SUBTITLE,
-                                    sample?.let { "${it.group.campusName} • ${it.group.firstStartTime}–${it.group.lastEndTime}" }
-                                        ?: "Kiểm tra âm thanh, rung, toán & dừng 5 giây",
-                                )
-                                putExtra(AlarmScheduler.EXTRA_SOURCE_FINGERPRINT, "test")
-                                putExtra(AlarmScheduler.EXTRA_SNOOZE_COUNT, 0)
-                                putExtra(AlarmScheduler.EXTRA_CAMPUS_NAME, sample?.group?.campusName ?: "Thử nghiệm")
-                                putExtra(AlarmScheduler.EXTRA_WAKE_TIME, sample?.wakeTime ?: "06:30")
-                            }
-                            ContextCompat.startForegroundService(context, testIntent)
-                        },
-                        modifier = Modifier.testTag("alarms_test_ring_button"),
-                    ) {
-                        Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.alarms_test_ring))
-                    }
                 }
             }
 
@@ -295,11 +266,8 @@ fun AlarmsScreen(
                         imageContentDescription = stringResource(R.string.alarms_empty_img_cd),
                         title = stringResource(R.string.alarms_empty_title),
                         description = stringResource(R.string.alarms_empty_desc),
-                        actionLabel = stringResource(R.string.action_load_sample),
-                        onActionClick = onLoadSampleTimetable,
-                        secondaryActionLabel = stringResource(R.string.home_add_class),
-                        onSecondaryActionClick = onNavigateToSchedule,
-                        actionTestTag = "alarms_load_sample_button",
+                        actionLabel = stringResource(R.string.home_add_class),
+                        onActionClick = onNavigateToSchedule,
                     )
                 }
             } else {

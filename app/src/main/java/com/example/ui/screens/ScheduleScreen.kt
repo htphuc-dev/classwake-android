@@ -284,9 +284,9 @@ fun ScheduleScreen(
                                         description = stringResource(
                                             if (isDbEmpty) R.string.schedule_empty_desc else R.string.schedule_free_day_desc,
                                         ),
-                                        actionLabel = if (isDbEmpty) stringResource(R.string.action_load_sample) else null,
-                                        onActionClick = if (isDbEmpty) onLoadSampleTimetable else null,
-                                        actionTestTag = "schedule_load_sample_button",
+                                        actionLabel = if (isDbEmpty) stringResource(R.string.schedule_import_ocr) else null,
+                                        onActionClick = if (isDbEmpty) onOpenOcrImport else null,
+                                        actionTestTag = "schedule_import_empty_button",
                                     )
                                 }
                             } else {
@@ -331,8 +331,8 @@ fun ScheduleScreen(
                                     imageContentDescription = stringResource(R.string.schedule_empty_img_cd),
                                     title = stringResource(R.string.schedule_empty_title),
                                     description = stringResource(R.string.schedule_empty_desc),
-                                    actionLabel = stringResource(R.string.action_load_sample),
-                                    onActionClick = onLoadSampleTimetable,
+                                    actionLabel = stringResource(R.string.home_add_class),
+                                    onActionClick = { editingClass = null; showClassDialog = true },
                                 )
                             }
                         } else {

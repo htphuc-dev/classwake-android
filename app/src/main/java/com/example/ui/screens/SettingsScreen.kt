@@ -781,18 +781,6 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            FilledTonalButton(
-                                onClick = onLoadSampleTimetable,
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .weight(1f)
-                                    .testTag("settings_load_sample_button"),
-                            ) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.action_load_sample), maxLines = 1)
-                            }
                             OutlinedButton(
                                 onClick = { showClearAllDialog = true },
                                 shape = CircleShape,
@@ -806,28 +794,6 @@ fun SettingsScreen(
                                 Text(stringResource(R.string.action_clear_all), maxLines = 1)
                             }
                         }
-                    }
-                }
-            }
-
-            item {
-                SettingsSection(title = stringResource(R.string.settings_section_roadmap)) {
-                    Column {
-                        RoadmapInfoRow(
-                            icon = Icons.Outlined.DocumentScanner,
-                            title = stringResource(R.string.settings_roadmap_ocr_title),
-                            description = stringResource(R.string.settings_roadmap_ocr_desc),
-                            showComingSoonPill = false,
-                        )
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                        RoadmapInfoRow(
-                            icon = Icons.Outlined.EventAvailable,
-                            title = stringResource(R.string.settings_roadmap_holiday_title),
-                            description = stringResource(R.string.settings_roadmap_holiday_desc),
-                        )
                     }
                 }
             }
@@ -865,17 +831,6 @@ fun SettingsScreen(
                                 text = stringResource(R.string.settings_about_version),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_about_package),
-                                fontFamily = JetBrainsMonoFamily,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_about_offline),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
