@@ -62,7 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.lifecycleScope
 import com.example.ClassWakeApplication
 import com.example.R
 import com.example.domain.AlarmPlanEngine
@@ -120,15 +119,6 @@ class AlarmRingingActivity : ComponentActivity() {
         }
 
         currentRingingIntent = intent
-        var mathEnabled by mutableStateOf<Boolean?>(null)
-        var themeMode by mutableStateOf(ThemeMode.DARK)
-
-        val app = application as ClassWakeApplication
-        lifecycleScope.launch {
-            val profile = runCatching { app.container.timetableRepository.getWakeProfileSnapshot() }.getOrNull()
-            mathEnabled = profile?.mathChallengeEnabled ?: true
-            themeMode = profile?.let { ThemeMode.fromName(it.themeMode) } ?: ThemeMode.DARK
-        }
 
         val filter = IntentFilter(AlarmPlaybackService.ACTION_RINGING_ENDED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -140,6 +130,19 @@ class AlarmRingingActivity : ComponentActivity() {
 
         setContent {
             val activeIntent = currentRingingIntent ?: intent
+            var mathEnabled by androidx.compose.runtime.remember(activeIntent) { mutableStateOf<Boolean?>(null) }
+            var themeMode by androidx.compose.runtime.remember { mutableStateOf(ThemeMode.DARK) }
+            LaunchedEffect(activeIntent) {
+                val profile = try {
+                    (application as ClassWakeApplication).container.timetableRepository.getWakeProfileSnapshot()
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                mathEnabled = profile?.mathChallengeEnabled ?: true
+                themeMode = profile?.let { ThemeMode.fromName(it.themeMode) } ?: ThemeMode.DARK
+            }
             ClassWakeTheme(themeMode = themeMode) {
                 androidx.compose.runtime.key(activeIntent) {
                 AlarmRingingScreen(
