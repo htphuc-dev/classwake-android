@@ -6,7 +6,7 @@ Ngày 30/12/2026
 
 - Chạy .\gradlew.bat assembleDebug testDebugUnitTest thành công.
 - 39 kiểm thử đạt, 0 thất bại, 0 lỗi, 0 bỏ qua.
-- APK debug nằm tại pp/build/outputs/apk/debug/app-debug.apk.
+- APK debug nằm tại app/build/outputs/apk/debug/app-debug.apk.
 
 ## Đã thử trên máy ảo Android API 37
 
