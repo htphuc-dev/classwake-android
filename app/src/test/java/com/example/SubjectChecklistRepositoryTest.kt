@@ -7,6 +7,7 @@ import com.example.data.local.ClassWakeDatabase
 import com.example.data.local.SubjectChecklistEntity
 import com.example.data.repository.TimetableRepository
 import com.example.domain.ReminderPlanEngine
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -49,6 +50,18 @@ class SubjectChecklistRepositoryTest {
     @After
     fun tearDown() {
         database.close()
+    }
+
+    @Test
+    fun `concurrent initialization creates default campuses only once`() = runBlocking {
+        kotlinx.coroutines.coroutineScope {
+            (1..12).map {
+                async(kotlinx.coroutines.Dispatchers.IO) {
+                    repository.ensureDefaultsSeeded()
+                }
+            }.forEach { it.await() }
+        }
+        assertEquals(2, database.campusDao().getAll().size)
     }
 
     @Test

@@ -7,9 +7,6 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.util.SimpleDate
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @Database(
     entities = [
@@ -139,23 +136,12 @@ abstract class ClassWakeDatabase : RoomDatabase() {
         }
 
         private fun buildDatabase(appContext: Context): ClassWakeDatabase {
-            val scope = CoroutineScope(Dispatchers.IO)
             return Room.databaseBuilder(
                 appContext,
                 ClassWakeDatabase::class.java,
                 "classwake_local.db",
             )
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-                .addCallback(
-                    object : Callback() {
-                        override fun onCreate(db: SupportSQLiteDatabase) {
-                            super.onCreate(db)
-                            scope.launch {
-                                INSTANCE?.let { seedStructuralDefaults(it) }
-                            }
-                        }
-                    },
-                )
                 .build()
         }
 
@@ -173,32 +159,5 @@ abstract class ClassWakeDatabase : RoomDatabase() {
             )
         }
 
-        suspend fun seedStructuralDefaults(database: ClassWakeDatabase) {
-            if (database.campusDao().getAll().isEmpty()) {
-                database.campusDao().insert(
-                    CampusEntity(
-                        name = "Cơ sở chính",
-                        address = "Khu A – Trung tâm",
-                        commuteMinutes = 20,
-                    ),
-                )
-                database.campusDao().insert(
-                    CampusEntity(
-                        name = "Cơ sở 2",
-                        address = "Khu thực hành",
-                        commuteMinutes = 35,
-                    ),
-                )
-            }
-            if (database.semesterConfigDao().get() == null) {
-                database.semesterConfigDao().upsert(defaultSemesterConfig())
-            }
-            if (database.wakeProfileDao().get() == null) {
-                database.wakeProfileDao().upsert(WakeProfileEntity())
-            }
-            if (database.reminderConfigDao().get() == null) {
-                database.reminderConfigDao().upsert(ReminderConfigEntity())
-            }
-        }
     }
 }

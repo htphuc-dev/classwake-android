@@ -93,6 +93,8 @@ private data class MathChallenge(val a: Int, val b: Int, val isAdd: Boolean) {
 }
 
 class AlarmRingingActivity : ComponentActivity() {
+    private var currentRingingIntent by mutableStateOf<Intent?>(null)
+
     private val endedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == AlarmPlaybackService.ACTION_RINGING_ENDED) {
@@ -117,20 +119,15 @@ class AlarmRingingActivity : ComponentActivity() {
             )
         }
 
-        val title = intent.getStringExtra(AlarmScheduler.EXTRA_TITLE) ?: getString(R.string.app_name)
-        val subtitle = intent.getStringExtra(AlarmScheduler.EXTRA_SUBTITLE).orEmpty()
-        val campusName = intent.getStringExtra(AlarmScheduler.EXTRA_CAMPUS_NAME).orEmpty()
-        val wakeTime = intent.getStringExtra(AlarmScheduler.EXTRA_WAKE_TIME) ?: "--:--"
-        val snoozeCount = intent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_COUNT, 0)
-
-        var mathEnabled by mutableStateOf(false)
+        currentRingingIntent = intent
+        var mathEnabled by mutableStateOf<Boolean?>(null)
         var themeMode by mutableStateOf(ThemeMode.DARK)
 
         val app = application as ClassWakeApplication
         lifecycleScope.launch {
-            val profile = app.container.timetableRepository.getWakeProfileSnapshot()
-            mathEnabled = profile.mathChallengeEnabled
-            themeMode = ThemeMode.fromName(profile.themeMode)
+            val profile = runCatching { app.container.timetableRepository.getWakeProfileSnapshot() }.getOrNull()
+            mathEnabled = profile?.mathChallengeEnabled ?: true
+            themeMode = profile?.let { ThemeMode.fromName(it.themeMode) } ?: ThemeMode.DARK
         }
 
         val filter = IntentFilter(AlarmPlaybackService.ACTION_RINGING_ENDED)
@@ -142,13 +139,15 @@ class AlarmRingingActivity : ComponentActivity() {
         }
 
         setContent {
+            val activeIntent = currentRingingIntent ?: intent
             ClassWakeTheme(themeMode = themeMode) {
+                androidx.compose.runtime.key(activeIntent) {
                 AlarmRingingScreen(
-                    wakeTime = wakeTime,
-                    title = title,
-                    subtitle = subtitle,
-                    campusName = campusName,
-                    snoozeCount = snoozeCount,
+                    wakeTime = activeIntent.getStringExtra(AlarmScheduler.EXTRA_WAKE_TIME) ?: "--:--",
+                    title = activeIntent.getStringExtra(AlarmScheduler.EXTRA_TITLE) ?: getString(R.string.app_name),
+                    subtitle = activeIntent.getStringExtra(AlarmScheduler.EXTRA_SUBTITLE).orEmpty(),
+                    campusName = activeIntent.getStringExtra(AlarmScheduler.EXTRA_CAMPUS_NAME).orEmpty(),
+                    snoozeCount = activeIntent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_COUNT, 0),
                     mathChallengeEnabled = mathEnabled,
                     onDismiss = {
                         AlarmPlaybackService.sendAction(this, AlarmPlaybackService.ACTION_DISMISS)
@@ -163,8 +162,15 @@ class AlarmRingingActivity : ComponentActivity() {
                         finish()
                     },
                 )
+                }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        currentRingingIntent = intent
     }
 
     override fun onDestroy() {
@@ -213,7 +219,7 @@ private fun AlarmRingingScreen(
     subtitle: String,
     campusName: String,
     snoozeCount: Int,
-    mathChallengeEnabled: Boolean,
+    mathChallengeEnabled: Boolean?,
     onDismiss: () -> Unit,
     onSnooze: () -> Unit,
     onEmergencyStop: () -> Unit,
@@ -311,7 +317,7 @@ private fun AlarmRingingScreen(
                 }
             }
 
-            if (mathChallengeEnabled) {
+            if (mathChallengeEnabled == true) {
                 Surface(
                     shape = MaterialTheme.shapes.extraLarge,
                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -391,7 +397,7 @@ private fun AlarmRingingScreen(
                         }
                     }
                 }
-            } else {
+            } else if (mathChallengeEnabled == false) {
                 Button(
                     onClick = onDismiss,
                     shape = CircleShape,
@@ -407,6 +413,10 @@ private fun AlarmRingingScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
+            }
+
+            if (mathChallengeEnabled == null) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
 
             if (canSnooze) {

@@ -26,6 +26,8 @@ import com.example.data.local.WakeProfileEntity
 import com.example.data.util.SimpleDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class TimetableRepository(
     private val campusDao: CampusDao,
@@ -79,7 +81,11 @@ class TimetableRepository(
     suspend fun getSubjectChecklistsSnapshot(): List<SubjectChecklistEntity> =
         subjectChecklistDao.getAll()
 
-    suspend fun ensureDefaultsSeeded() {
+    private companion object {
+        val defaultsMutex = Mutex()
+    }
+
+    suspend fun ensureDefaultsSeeded() = defaultsMutex.withLock {
         if (campusDao.getAll().isEmpty()) {
             campusDao.insert(CampusEntity(name = "Cơ sở chính", address = "Khu A – Trung tâm", commuteMinutes = 20))
             campusDao.insert(CampusEntity(name = "Cơ sở 2", address = "Khu thực hành", commuteMinutes = 35))
