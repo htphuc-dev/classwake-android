@@ -12,6 +12,9 @@
 
 Luồng dữ liệu đi từ UI tới ViewModel, domain và repository. Room phát dữ liệu thay đổi để UI cập nhật. Các thao tác I/O chạy ngoài luồng giao diện.
 
+## Quy tắc nghiệp vụ
+Logic gom buổi theo campusId, ưu tiên bật/tắt, tính giờ, áp dụng ngày nghỉ và quản lý báo lại thuộc domain theo [business-rules.md](business-rules.md). Bộ lập lịch Android đối chiếu trạng thái và hủy hoặc khôi phục lịch hợp lệ.
+
 ## Cấu trúc dự kiến
 ```
 app/src/main/java/.../classwake/

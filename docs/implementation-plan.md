@@ -10,6 +10,9 @@
 | 6. Nhắc lịch | Nhắc tối, Chủ nhật và đồ cần mang | Thông báo mở đúng lịch, tắt được từng loại |
 | 7. Hoàn thiện | Test, sửa lỗi, build APK, tài liệu và ảnh | Có kết quả kiểm thử và nhật ký thực tế |
 
+## Quy tắc tham chiếu
+Áp dụng [business-rules.md](business-rules.md) cho giai đoạn lịch học, báo thức và kiểm thử.
+
 ## Cách làm
 Dùng cùng một bản mã nguồn. Sau mỗi phần, build, kiểm thử, ghi lỗi và commit theo thay đổi thực tế. Khoảng 25–30 commit chỉ là ước lượng. Chụp minh chứng khi thực hiện Google AI Studio, GitHub, Android Studio và chạy ứng dụng.
 

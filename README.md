@@ -37,6 +37,7 @@ Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel và StateFlow
 ## Tài liệu
 
 - [Đặc tả](docs/requirements.md)
+- [Quy tắc nghiệp vụ](docs/business-rules.md)
 - [Màn hình và luồng](docs/screens-and-flows.md)
 - [Kiến trúc](docs/architecture.md)
 - [Dữ liệu](docs/data-model.md)

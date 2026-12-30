@@ -18,22 +18,25 @@ ClassWake là ứng dụng Android giúp sinh viên nhập thời khóa biểu t
 
 - Xem lịch ngày và tuần, thêm hoặc sửa buổi học.
 - Hỗ trợ lịch hằng tuần, tuần chẵn/lẻ và khoảng tuần học theo mốc học kỳ do người dùng thiết lập.
-- Tự áp dụng lịch nghỉ lễ đã cấu hình và lịch nghỉ trường khi có dữ liệu. Tự hủy chuông ngày nghỉ và lên lịch lại sau kỳ nghỉ. Cho bổ sung ngoại lệ khi cần.
+- Người dùng nhập lịch nghỉ hoặc ngoại lệ trong bản đầu. App tự hủy chuông ngày nghỉ và lên lịch lại sau kỳ nghỉ. Học bù đã xác nhận được ưu tiên.
 - Thêm buổi học bù theo ngày cụ thể. Kiểm tra trùng giờ và thông báo để người dùng xử lý.
 
 ### FR03 — Smart Wake
 
-- Người dùng cấu hình thời gian chuẩn bị, di chuyển và dự phòng theo phút.
-- Giờ báo thức bằng giờ bắt đầu buổi học trừ tổng thời gian trên. Ví dụ 07:00 trừ 35 + 25 + 10 phút bằng 05:50.
-- Gộp các tiết liên tiếp thuộc cùng một buổi để tạo một báo thức. Có thể sửa giờ hoặc tắt báo thức của một buổi.
-- Sau khi người dùng xác nhận, lên lịch cho các buổi hợp lệ. Khi sửa hoặc bỏ buổi, hủy lịch cũ và cập nhật lịch mới.
-- Hiển thị rõ trạng thái quyền và trạng thái lên lịch. Nếu không thể đặt báo thức chính xác, hướng dẫn cấp quyền và báo rõ giới hạn nếu dùng lịch không chính xác.
+- Mỗi buổi có một báo thức. Gộp tiết cùng ngày, cùng campusId, khoảng nghỉ 0–60 phút. Khoảng nghỉ lớn hơn 60 phút hoặc khác cơ sở tạo buổi mới. Yêu cầu bổ sung cơ sở khi xác nhận lịch.
+- Giờ báo thức bằng giờ bắt đầu buổi trừ thời gian chuẩn bị, di chuyển và dự phòng. Cho cấu hình riêng buổi sau.
+- Người dùng đồng ý bật tự động một lần sau khi lưu lịch. Nếu thiếu quyền hoặc chưa đồng ý, vẫn lưu lịch và hiển thị trạng thái.
+- Tắt một buổi mặc định chỉ ngày đó; có tùy chọn mọi tuần trong học kỳ. Tùy chọn riêng ngày ưu tiên hơn mọi tuần, sau khi kiểm tra chế độ toàn app và ngày nghỉ.
+- Khi lịch hoặc cấu hình liên quan thay đổi, hủy chuông cũ, bỏ giờ sửa tay của buổi bị ảnh hưởng và tính lại, thông báo thay đổi.
+- Nếu giờ thức dậy đã qua, cảnh báo và bỏ qua chuông của buổi đó.
+- Xem [quy tắc nghiệp vụ](business-rules.md) để biết chi tiết.
 
 ### FR04 — Wake Challenge
 
-- Khi chuông reo, hiển thị môn và giờ học, phát âm thanh và rung nếu được phép.
-- Người dùng chọn tắt trực tiếp hoặc giải phép toán đơn giản để dừng chuông.
-- Luôn có cách dừng khẩn cấp dễ tìm. Dừng âm thanh và rung khi chuông được tắt.
+- Khi chuông reo, hiển thị môn và giờ học. Bật thử thách thì giải đúng phép toán để dừng, tắt thử thách thì dùng nút Tắt chuông.
+- Dừng khẩn cấp bằng cách giữ 5 giây, luôn có phương án dừng an toàn khi thao tác lỗi.
+- Báo lại sau 5 phút, tối đa 3 lần. Lần cuối vẫn tắt được.
+- Không tương tác trong 3 phút thì tự dừng và gửi thông báo bỏ lỡ khi có quyền. Dừng âm thanh và rung ở mọi đường kết thúc.
 
 ### FR05 — Night Briefing
 

@@ -11,26 +11,28 @@
 Lấy ngày trong học kỳ, áp dụng thứ, số tuần và khoảng tuần của quy tắc. Loại các buổi bị bỏ qua, sau đó thêm buổi học bù. Lịch học bù có ngày riêng. Không thay đổi quy tắc lặp khi chỉ bỏ một buổi.
 
 ## Tự động xử lý ngày nghỉ
-- Dùng lịch nghỉ lễ đã cấu hình theo năm và lịch nghỉ trường khi có dữ liệu. Cập nhật theo thông báo chính thức, gồm ngày nghỉ bù khi áp dụng. Trường có thể có lịch riêng.
-- Khi dữ liệu thay đổi, tính lại các buổi bị ảnh hưởng, hủy PendingIntent báo thức tương ứng và không tạo chuông ngày nghỉ. Khi hết nghỉ, tự lên lịch các buổi hợp lệ tiếp theo.
-- Nếu có nguồn lịch trường đã tích hợp, cập nhật nghỉ đột xuất từ nguồn đó. Khi chưa có dữ liệu, app không thể tự biết nghỉ đột xuất; cho bổ sung ngoại lệ khi cần. Hiển thị nguồn và lần cập nhật gần nhất.
-- Kiểm tra lại ngày nghỉ trước khi phát chuông để tránh báo thức lỗi thời. Không cần mở thông báo Chủ nhật để áp dụng lịch nghỉ.
+Người dùng nhập ngày nghỉ, khoảng nghỉ hoặc ngoại lệ một buổi trong bản đầu. Sau khi lưu, app tự hủy chuông bị ảnh hưởng và lên lịch lại khi hết nghỉ nếu chế độ tự động còn bật. Buổi học bù đã xác nhận được ưu tiên và có chuông riêng. Chưa tích hợp nguồn trường thì app không tự biết nghỉ đột xuất.
 
 ## Tính giờ thức dậy
-Lấy giờ bắt đầu buổi đầu của ngày học, trừ thời gian chuẩn bị, đi đường và dự phòng. Nếu nhiều buổi cùng ngày ở cùng địa điểm, mặc định chỉ cần một báo thức trước buổi đầu. Ví dụ 07:00 trừ 30, 25 và 10 phút cho kết quả 05:55. Cho phép người dùng sửa hoặc tắt báo thức. Xử lý phép trừ qua nửa đêm bằng ngày giờ đầy đủ.
+Áp dụng [quy tắc nghiệp vụ](business-rules.md). Gộp tiết theo ngày, cơ sở và khoảng nghỉ tối đa 60 phút. Mỗi buổi có một báo thức trước tiết đầu. Dùng thời gian cá nhân mặc định hoặc cấu hình riêng buổi sau. Xử lý ngày giờ qua nửa đêm.
+
+Khi lịch hoặc cấu hình liên quan thay đổi, bỏ giờ sửa tay của buổi bị ảnh hưởng, tính lại và thông báo. Nếu giờ mới đã qua, cảnh báo và bỏ qua chuông. Tắt một buổi mặc định chỉ ngày đó, tùy chọn mọi tuần áp dụng trong học kỳ.
 
 ## Lên lịch và hủy
-- Sau khi người dùng bật báo thức, lập lịch cho các ngày sắp tới trong một khoảng hữu hạn, ví dụ 14 ngày. Bổ sung các ngày tiếp theo khi ứng dụng, sự kiện chuông hoặc tác vụ làm mới được chạy. Theo dõi ngày cuối đã lên lịch và cảnh báo nếu không thể gia hạn.
-- Dùng AlarmManager cho báo thức. Kiểm tra quyền báo thức chính xác khi phiên bản Android yêu cầu. Nếu thiếu quyền, hiển thị trạng thái chưa bảo đảm đúng giờ.
-- Khi lịch hoặc cấu hình thay đổi, hủy các PendingIntent cũ theo ID ổn định rồi tạo lại. Đối chiếu dữ liệu đã lưu để tránh chuông trùng.
-- Khôi phục sau khi khởi động lại và kiểm tra lại khi đổi múi giờ hoặc quyền. Việc làm mới định kỳ có thể bị trì hoãn, cần hiển thị phạm vi đã lên lịch và cảnh báo khi chưa đủ.
-- Khi chuông chạy, phát âm thanh qua cơ chế Android phù hợp. Màn hình chuông phụ thuộc quyền và giới hạn hiển thị của hệ thống. Luôn có đường dừng từ thông báo hoặc ứng dụng.
+- Theo [quy tắc nghiệp vụ](business-rules.md), áp dụng chế độ toàn app, ngày nghỉ, tùy chọn nhóm lặp, tùy chọn riêng ngày rồi kiểm tra quyền và giờ.
+- Tùy chọn riêng ngày ưu tiên hơn mọi tuần. Nhóm lặp gắn với học kỳ, thứ và tập quy tắc tiết.
+- Sau khi người dùng đồng ý và đủ quyền, đặt các chuông tương lai hợp lệ bằng AlarmManager. Theo dõi phạm vi đã lên lịch và gia hạn khi hệ thống cho phép.
+- Khi lịch đổi hoặc bị hủy, hủy cả chuông gốc và báo lại theo ID ổn định. Tính lại nếu buổi còn hợp lệ.
+- Khi quyền bị thu hồi, kiểm tra lại khi mở app, hiển thị trạng thái và hướng dẫn cấp lại. Khi khởi động lại, khôi phục chuông và báo lại còn ở tương lai nếu hợp lệ. Báo lại quá giờ được ghi nhận bỏ lỡ.
+- Khi đổi múi giờ, tính lại theo giờ địa phương. Kiểm tra lại buổi trước khi phát chuông. Giao diện và âm thanh tuân theo giới hạn Android.
 
 ## Nhiệm vụ tắt chuông
-Tạo phép toán đơn giản tại thời điểm reo. Trả lời đúng sẽ dừng chuông và rung. Cho phép dừng khẩn cấp bất cứ lúc nào. Không khóa thiết bị hoặc chặn thao tác hệ thống.
+Nếu bật thử thách, yêu cầu giải toán đúng. Nếu tắt thử thách, hiển thị nút Tắt chuông. Dừng khẩn cấp bằng cách giữ 5 giây, luôn có đường dừng an toàn nếu thao tác lỗi.
+
+Báo lại sau 5 phút, tối đa 3 lần. Sau lần cuối vẫn tắt được. Không tương tác trong 3 phút thì dừng chuông, rung và gửi thông báo bỏ lỡ nếu có quyền. Không chặn thao tác hệ thống.
 
 ## Nhắc lịch
 - Nhắc tối đọc lịch ngày mai và danh sách đồ cần mang. Chỉ gửi khi có buổi học.
-- Nhắc Chủ nhật mở tổng quan tuần tiếp theo. Lịch đã lưu tiếp tục hoạt động nếu không xác nhận lại.
+- Nhắc Chủ nhật mở tổng quan tuần tiếp theo. Nếu trùng giờ nhắc tối và cả hai đủ điều kiện, gộp một thông báo mở tổng quan tuần với đường dẫn xem ngày mai.
 - Dùng thông báo Android và cơ chế lên lịch phù hợp với thời điểm mong muốn. Kiểm tra quyền thông báo; nhắc thông thường có thể đến muộn do tiết kiệm pin.
 - Khi thay đổi giờ nhắc hoặc tắt nhắc, hủy lịch cũ và cập nhật lịch mới.
