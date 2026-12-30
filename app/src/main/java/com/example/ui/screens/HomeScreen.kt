@@ -25,8 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.DirectionsRun
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -53,10 +53,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
-import com.example.ui.components.ClassSessionCard
+import com.example.domain.SessionGroup
+import com.example.domain.TimetableEngine
 import com.example.ui.components.EmptyStateCard
-import com.example.ui.components.SampleModeToggleChip
-import com.example.ui.model.Weekday
+import com.example.ui.components.SessionGroupCard
+import com.example.ui.components.WarningBanner
 import com.example.ui.theme.HeroOverlayEnd
 import com.example.ui.theme.HeroOverlayStart
 import com.example.ui.theme.JetBrainsMonoFamily
@@ -66,15 +67,14 @@ import com.example.ui.viewmodel.ClassWakeUiState
 @Composable
 fun HomeScreen(
     uiState: ClassWakeUiState,
-    onToggleSampleMode: (Boolean) -> Unit,
     onNavigateToSchedule: () -> Unit,
     onNavigateToAlarms: () -> Unit,
     onNavigateToSettings: () -> Unit,
+    onLoadSampleTimetable: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val todaySampleSessions = uiState.activeSessions
-        .filter { it.weekday == Weekday.MON }
-        .take(2)
+    val upcomingGroups = uiState.upcomingGroups.take(3)
+    val todayWeekInfo = TimetableEngine.computeWeekInfo(uiState.today, uiState.semesterConfig)
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -86,7 +86,7 @@ fun HomeScreen(
                 .widthIn(max = 680.dp)
                 .testTag("home_screen_list"),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
                 Row(
@@ -107,20 +107,40 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    SampleModeToggleChip(
-                        isSampleEnabled = uiState.isPreviewDataEnabled,
-                        onToggle = onToggleSampleMode,
-                        testTag = "home_sample_toggle",
-                    )
+                    todayWeekInfo?.let { info ->
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.week_label_format,
+                                    info.weekNumber,
+                                    stringResource(info.parity.labelRes),
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
                 }
             }
 
             item {
                 MorningHeroCard(
-                    uiState = uiState,
-                    onClickNextClass = onNavigateToSchedule,
+                    nextGroup = uiState.nextUpcomingGroup,
+                    onClickCard = onNavigateToSchedule,
                 )
+            }
+
+            if (uiState.upcomingOverlapCount > 0) {
+                item {
+                    WarningBanner(
+                        text = stringResource(R.string.home_overlap_banner, uiState.upcomingOverlapCount),
+                        modifier = Modifier.clickable(onClick = onNavigateToSchedule),
+                    )
+                }
             }
 
             item {
@@ -130,9 +150,13 @@ fun HomeScreen(
                 ) {
                     QuickSummaryCard(
                         icon = Icons.Outlined.DirectionsRun,
-                        title = stringResource(R.string.home_stat_prep_title),
-                        value = stringResource(R.string.home_stat_prep_value, uiState.prepMinutes),
-                        subtitle = stringResource(R.string.home_stat_prep_sub, uiState.commuteMinutes),
+                        title = stringResource(R.string.home_stat_profile_title),
+                        value = stringResource(R.string.home_stat_profile_value, uiState.wakeProfile.prepMinutes),
+                        subtitle = stringResource(
+                            R.string.home_stat_profile_sub,
+                            uiState.wakeProfile.defaultCommuteMinutes,
+                            uiState.wakeProfile.safetyBufferMinutes,
+                        ),
                         onClick = onNavigateToSettings,
                         testTag = "home_prep_card",
                         modifier = Modifier.weight(1f),
@@ -140,11 +164,7 @@ fun HomeScreen(
                     QuickSummaryCard(
                         icon = Icons.Outlined.Alarm,
                         title = stringResource(R.string.home_stat_alarm_title),
-                        value = if (uiState.enabledAlarmCount > 0) {
-                            stringResource(R.string.home_stat_alarm_value_on, uiState.enabledAlarmCount)
-                        } else {
-                            stringResource(R.string.home_stat_alarm_value_off)
-                        },
+                        value = stringResource(R.string.home_stat_alarm_value, uiState.upcomingGroups.size),
                         subtitle = stringResource(R.string.home_stat_alarm_sub),
                         onClick = onNavigateToAlarms,
                         testTag = "home_alarm_card",
@@ -160,11 +180,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (uiState.isPreviewDataEnabled) {
-                            stringResource(R.string.home_today_schedule_title)
-                        } else {
-                            stringResource(R.string.nav_schedule)
-                        },
+                        text = stringResource(R.string.home_upcoming_groups_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
@@ -174,7 +190,7 @@ fun HomeScreen(
                         modifier = Modifier.testTag("home_see_all_schedule_button"),
                     ) {
                         Text(
-                            text = stringResource(R.string.home_see_all),
+                            text = stringResource(R.string.home_see_schedule),
                             style = MaterialTheme.typography.labelLarge,
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -187,21 +203,26 @@ fun HomeScreen(
                 }
             }
 
-            if (todaySampleSessions.isEmpty()) {
+            if (upcomingGroups.isEmpty()) {
                 item {
                     EmptyStateCard(
                         imageRes = R.drawable.img_empty_schedule_1798557342080,
                         imageContentDescription = stringResource(R.string.schedule_empty_img_cd),
                         title = stringResource(R.string.home_next_class_empty_title),
                         description = stringResource(R.string.home_next_class_empty_desc),
-                        actionLabel = stringResource(R.string.action_show_sample),
-                        onActionClick = { onToggleSampleMode(true) },
-                        actionTestTag = "home_restore_sample_button",
+                        actionLabel = stringResource(R.string.action_load_sample),
+                        onActionClick = onLoadSampleTimetable,
+                        secondaryActionLabel = stringResource(R.string.home_add_class),
+                        onSecondaryActionClick = onNavigateToSchedule,
+                        actionTestTag = "home_load_sample_button",
                     )
                 }
             } else {
-                items(todaySampleSessions, key = { it.id }) { session ->
-                    ClassSessionCard(session = session)
+                items(upcomingGroups, key = { it.id }) { group ->
+                    SessionGroupCard(
+                        group = group,
+                        showDateHeader = true,
+                    )
                 }
             }
 
@@ -224,42 +245,30 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            RoadmapTag(
-                                icon = Icons.Outlined.DocumentScanner,
-                                label = stringResource(R.string.home_roadmap_ocr),
-                            )
-                            RoadmapTag(
-                                icon = Icons.Outlined.NotificationsActive,
-                                label = stringResource(R.string.home_roadmap_alarm),
-                            )
-                            RoadmapTag(
-                                icon = Icons.Outlined.EventAvailable,
-                                label = stringResource(R.string.home_roadmap_holiday),
-                            )
+                            RoadmapTag(Icons.Outlined.DocumentScanner, stringResource(R.string.home_roadmap_ocr))
+                            RoadmapTag(Icons.Outlined.NotificationsActive, stringResource(R.string.home_roadmap_alarm))
+                            RoadmapTag(Icons.Outlined.EventAvailable, stringResource(R.string.home_roadmap_holiday))
                         }
                     }
                 }
             }
 
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+            item { Spacer(modifier = Modifier.height(8.dp)) }
         }
     }
 }
 
 @Composable
 private fun MorningHeroCard(
-    uiState: ClassWakeUiState,
-    onClickNextClass: () -> Unit,
+    nextGroup: SessionGroup?,
+    onClickCard: () -> Unit,
 ) {
     val previewPainter = if (LocalInspectionMode.current) {
         painterResource(R.drawable.img_home_morning_1798557341616)
     } else {
         null
     }
-    val nextAlarm = uiState.nextAlarm
-    val nextClass = uiState.nextClass
+    val firstClass = nextGroup?.occurrences?.firstOrNull()
 
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -267,7 +276,7 @@ private fun MorningHeroCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .clickable(onClick = onClickNextClass)
+            .clickable(onClick = onClickCard)
             .testTag("home_hero_wake_card"),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -279,15 +288,10 @@ private fun MorningHeroCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
             )
-
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(HeroOverlayStart, HeroOverlayEnd),
-                        ),
-                    ),
+                    .background(Brush.horizontalGradient(listOf(HeroOverlayStart, HeroOverlayEnd))),
             )
 
             Column(
@@ -321,7 +325,7 @@ private fun MorningHeroCard(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = nextAlarm?.time ?: stringResource(R.string.home_wake_placeholder),
+                    text = nextGroup?.suggestedWakeTime ?: stringResource(R.string.home_wake_placeholder),
                     fontFamily = JetBrainsMonoFamily,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.displayLarge,
@@ -331,8 +335,12 @@ private fun MorningHeroCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = if (nextAlarm != null) {
-                        stringResource(R.string.home_wake_note_sample, nextAlarm.leadMinutes)
+                    text = if (nextGroup != null) {
+                        stringResource(
+                            R.string.home_wake_note_computed,
+                            "${stringResource(nextGroup.date.weekday.shortLabelRes)} ${nextGroup.date.toShortDisplay()}",
+                            nextGroup.totalLeadMinutes,
+                        )
                     } else {
                         stringResource(R.string.home_wake_note_empty)
                     },
@@ -344,7 +352,7 @@ private fun MorningHeroCard(
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.Black.copy(alpha = 0.26f),
+                    color = Color.Black.copy(alpha = 0.28f),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
@@ -375,19 +383,19 @@ private fun MorningHeroCard(
                                 color = Color.White.copy(alpha = 0.8f),
                             )
                             Text(
-                                text = nextClass?.subject ?: stringResource(R.string.home_next_class_empty_title),
+                                text = firstClass?.subject ?: stringResource(R.string.home_next_class_empty_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (nextClass != null) {
+                            if (nextGroup != null && firstClass != null) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Text(
-                                        text = "${stringResource(nextClass.weekday.shortLabelRes)} • ${nextClass.startTime}",
+                                        text = "${nextGroup.firstStartTime}–${nextGroup.lastEndTime}",
                                         fontFamily = JetBrainsMonoFamily,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.White.copy(alpha = 0.92f),
@@ -401,9 +409,11 @@ private fun MorningHeroCard(
                                         )
                                         Spacer(modifier = Modifier.width(2.dp))
                                         Text(
-                                            text = nextClass.room,
+                                            text = "${nextGroup.campusName} • ${firstClass.room}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = Color.White.copy(alpha = 0.92f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -473,7 +483,7 @@ private fun QuickSummaryCard(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

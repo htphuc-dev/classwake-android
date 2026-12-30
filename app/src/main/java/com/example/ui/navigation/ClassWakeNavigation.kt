@@ -33,10 +33,14 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,6 +84,14 @@ fun ClassWakeApp(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.statusMessage) {
+        uiState.statusMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            viewModel.consumeMessage()
+        }
+    }
 
     val navigateToTab: (AppRoute) -> Unit = { target ->
         navController.navigate(target.route) {
@@ -97,6 +109,7 @@ fun ClassWakeApp(
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
             containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (!useNavRail) {
                     NavigationBar(
@@ -206,33 +219,48 @@ fun ClassWakeApp(
                     composable(AppRoute.HOME.route) {
                         HomeScreen(
                             uiState = uiState,
-                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
                             onNavigateToSchedule = { navigateToTab(AppRoute.SCHEDULE) },
                             onNavigateToAlarms = { navigateToTab(AppRoute.ALARMS) },
                             onNavigateToSettings = { navigateToTab(AppRoute.SETTINGS) },
+                            onLoadSampleTimetable = viewModel::loadSampleTimetable,
                         )
                     }
                     composable(AppRoute.SCHEDULE.route) {
                         ScheduleScreen(
                             uiState = uiState,
-                            onSelectWeekday = viewModel::selectWeekday,
-                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
+                            onSelectDate = viewModel::selectDate,
+                            onShiftWeek = viewModel::shiftWeek,
+                            onJumpToToday = viewModel::jumpToToday,
+                            onSelectTab = viewModel::selectScheduleTab,
+                            onSaveClass = viewModel::saveClass,
+                            onDeleteClass = viewModel::deleteClass,
+                            onSaveHoliday = viewModel::saveHoliday,
+                            onDeleteHoliday = viewModel::deleteHoliday,
+                            onSaveMakeup = viewModel::saveMakeup,
+                            onSetMakeupConfirmed = viewModel::setMakeupConfirmed,
+                            onDeleteMakeup = viewModel::deleteMakeup,
+                            onLoadSampleTimetable = viewModel::loadSampleTimetable,
                         )
                     }
                     composable(AppRoute.ALARMS.route) {
                         AlarmsScreen(
                             uiState = uiState,
-                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
-                            onToggleAlarmPreview = viewModel::toggleAlarmPreview,
+                            onLoadSampleTimetable = viewModel::loadSampleTimetable,
+                            onNavigateToSchedule = { navigateToTab(AppRoute.SCHEDULE) },
                         )
                     }
                     composable(AppRoute.SETTINGS.route) {
                         SettingsScreen(
                             uiState = uiState,
                             onSelectTheme = viewModel::setThemeMode,
-                            onToggleSampleMode = viewModel::setPreviewDataEnabled,
+                            onSaveSemester = viewModel::saveSemesterConfig,
+                            onSaveCampus = viewModel::saveCampus,
+                            onDeleteCampus = viewModel::deleteCampus,
                             onAdjustPrepMinutes = viewModel::adjustPrepMinutes,
-                            onAdjustCommuteMinutes = viewModel::adjustCommuteMinutes,
+                            onAdjustDefaultCommuteMinutes = viewModel::adjustDefaultCommuteMinutes,
+                            onAdjustSafetyBufferMinutes = viewModel::adjustSafetyBufferMinutes,
+                            onLoadSampleTimetable = viewModel::loadSampleTimetable,
+                            onClearAllTimetable = viewModel::clearAllTimetable,
                         )
                     }
                 }

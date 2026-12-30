@@ -31,3 +31,11 @@ Dữ liệu và báo thức là bản xem trước. Chưa triển khai OCR, báo
 ## Các bước tiếp theo
 
 Triển khai lịch học, OCR, báo thức và nhắc lịch theo [kế hoạch](docs/implementation-plan.md). Ghi kết quả kiểm thử thực tế sau mỗi giai đoạn.
+
+## Giai đoạn 3 — Lưu và xử lý thời khóa biểu
+
+Google AI Studio tạo phần quản lý lịch bằng Room, các màn hình nhập và sửa lịch, quy tắc tuần, ngày nghỉ, học bù và bộ gom buổi. Đã tích hợp vào dự án Android hiện có và giữ cấu hình Gradle cục bộ.
+
+Lần dựng đầu thành công APK nhưng kiểm thử thiếu thư viện AndroidX Test. Đã bổ sung thư viện và chạy lại `assembleDebug testDebugUnitTest` thành công. Có 9 kiểm thử, 0 lỗi. Chưa xác nhận trực tiếp giao diện bản này trên máy ảo.
+
+Xem [hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md). Báo thức hệ thống, OCR và thông báo vẫn đang triển khai.

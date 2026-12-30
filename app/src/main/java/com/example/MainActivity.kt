@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.local.WakeProfileEntity
 import com.example.ui.model.ThemeMode
 import com.example.ui.navigation.ClassWakeApp
 import com.example.ui.screens.HomeScreen
@@ -20,8 +21,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val repository = (application as ClassWakeApplication).container.timetableRepository
+
         setContent {
-            val viewModel: ClassWakeViewModel = viewModel()
+            val viewModel: ClassWakeViewModel = viewModel(
+                factory = ClassWakeViewModel.provideFactory(repository),
+            )
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             ClassWakeTheme(themeMode = uiState.themeMode) {
@@ -39,11 +44,11 @@ class MainActivity : ComponentActivity() {
 private fun HomePreviewLight() {
     ClassWakeTheme(themeMode = ThemeMode.LIGHT) {
         HomeScreen(
-            uiState = ClassWakeUiState(),
-            onToggleSampleMode = {},
+            uiState = ClassWakeUiState(wakeProfile = WakeProfileEntity(themeMode = ThemeMode.LIGHT.name)),
             onNavigateToSchedule = {},
             onNavigateToAlarms = {},
             onNavigateToSettings = {},
+            onLoadSampleTimetable = {},
         )
     }
 }
@@ -53,11 +58,11 @@ private fun HomePreviewLight() {
 private fun HomePreviewDark() {
     ClassWakeTheme(themeMode = ThemeMode.DARK) {
         HomeScreen(
-            uiState = ClassWakeUiState(),
-            onToggleSampleMode = {},
+            uiState = ClassWakeUiState(wakeProfile = WakeProfileEntity(themeMode = ThemeMode.DARK.name)),
             onNavigateToSchedule = {},
             onNavigateToAlarms = {},
             onNavigateToSettings = {},
+            onLoadSampleTimetable = {},
         )
     }
 }

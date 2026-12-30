@@ -18,27 +18,41 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsBrightness
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,7 +61,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.local.CampusEntity
+import com.example.data.local.SemesterConfigEntity
+import com.example.data.util.SimpleDate
+import com.example.domain.TimetableEngine
+import com.example.ui.components.CampusEditorDialog
 import com.example.ui.components.ComingSoonPill
+import com.example.ui.components.ConfirmDeleteDialog
+import com.example.ui.components.SemesterConfigDialog
 import com.example.ui.model.ThemeMode
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.viewmodel.ClassWakeUiState
@@ -56,11 +77,29 @@ import com.example.ui.viewmodel.ClassWakeUiState
 fun SettingsScreen(
     uiState: ClassWakeUiState,
     onSelectTheme: (ThemeMode) -> Unit,
-    onToggleSampleMode: (Boolean) -> Unit,
+    onSaveSemester: (SemesterConfigEntity) -> Unit,
+    onSaveCampus: (CampusEntity) -> Unit,
+    onDeleteCampus: (CampusEntity) -> Unit,
     onAdjustPrepMinutes: (Int) -> Unit,
-    onAdjustCommuteMinutes: (Int) -> Unit,
+    onAdjustDefaultCommuteMinutes: (Int) -> Unit,
+    onAdjustSafetyBufferMinutes: (Int) -> Unit,
+    onLoadSampleTimetable: () -> Unit,
+    onClearAllTimetable: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showSemesterDialog by remember { mutableStateOf(false) }
+    var showCampusDialog by remember { mutableStateOf(false) }
+    var editingCampus by remember { mutableStateOf<CampusEntity?>(null) }
+    var deletingCampus by remember { mutableStateOf<CampusEntity?>(null) }
+    var showClearAllDialog by remember { mutableStateOf(false) }
+
+    val startDisplay = SimpleDate.parseIso(uiState.semesterConfig.startDateIso)?.toDisplayString()
+        ?: uiState.semesterConfig.startDateIso
+    val endDisplay = SimpleDate.parseIso(uiState.semesterConfig.endDateIso)?.toDisplayString()
+        ?: uiState.semesterConfig.endDateIso
+    val anchorDate = SimpleDate.parseIso(uiState.semesterConfig.weekAnchorDateIso)
+    val anchorWeekInfo = anchorDate?.let { TimetableEngine.computeWeekInfo(it, uiState.semesterConfig) }
+
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
@@ -100,9 +139,7 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        SingleChoiceSegmentedButtonRow(
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             ThemeMode.entries.forEachIndexed { index, mode ->
                                 val icon = when (mode) {
                                     ThemeMode.SYSTEM -> Icons.Outlined.SettingsBrightness
@@ -140,7 +177,7 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = stringResource(R.string.settings_section_preview)) {
+                SettingsSection(title = stringResource(R.string.settings_section_semester)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -148,24 +185,143 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarMonth,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = stringResource(R.string.settings_sample_toggle_title),
+                                text = uiState.semesterConfig.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = stringResource(R.string.settings_sample_toggle_desc),
+                                text = stringResource(R.string.settings_semester_range, startDisplay, endDisplay),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            if (anchorDate != null && anchorWeekInfo != null) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.settings_semester_anchor,
+                                        anchorDate.toDisplayString(),
+                                        anchorWeekInfo.weekNumber,
+                                        stringResource(anchorWeekInfo.parity.labelRes),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
-                        Switch(
-                            checked = uiState.isPreviewDataEnabled,
-                            onCheckedChange = onToggleSampleMode,
-                            modifier = Modifier.testTag("settings_sample_switch"),
+                        TextButton(onClick = { showSemesterDialog = true }) {
+                            Text(stringResource(R.string.settings_edit_semester))
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(title = stringResource(R.string.settings_section_campus)) {
+                    Column {
+                        if (uiState.campuses.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.settings_no_campus),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        } else {
+                            uiState.campuses.forEachIndexed { index, campus ->
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LocationOn,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = campus.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        if (campus.address.isNotBlank()) {
+                                            Text(
+                                                text = campus.address,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        Text(
+                                            text = stringResource(R.string.settings_campus_commute, campus.commuteMinutes),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            editingCampus = campus
+                                            showCampusDialog = true
+                                        },
+                                    ) {
+                                        Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.cd_edit_item))
+                                    }
+                                    IconButton(onClick = { deletingCampus = campus }) {
+                                        Icon(
+                                            Icons.Outlined.DeleteOutline,
+                                            contentDescription = stringResource(R.string.cd_delete_item),
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
                         )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    editingCampus = null
+                                    showCampusDialog = true
+                                },
+                                shape = CircleShape,
+                                modifier = Modifier.height(48.dp),
+                            ) {
+                                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.settings_add_campus))
+                            }
+                        }
                     }
                 }
             }
@@ -177,7 +333,7 @@ fun SettingsScreen(
                             icon = Icons.Outlined.Schedule,
                             title = stringResource(R.string.settings_prep_time_title),
                             description = stringResource(R.string.settings_prep_time_desc),
-                            minutes = uiState.prepMinutes,
+                            minutes = uiState.wakeProfile.prepMinutes,
                             onDecrease = { onAdjustPrepMinutes(-5) },
                             onIncrease = { onAdjustPrepMinutes(5) },
                             decreaseTag = "prep_decrease_button",
@@ -191,12 +347,78 @@ fun SettingsScreen(
                             icon = Icons.Outlined.DirectionsRun,
                             title = stringResource(R.string.settings_commute_time_title),
                             description = stringResource(R.string.settings_commute_time_desc),
-                            minutes = uiState.commuteMinutes,
-                            onDecrease = { onAdjustCommuteMinutes(-5) },
-                            onIncrease = { onAdjustCommuteMinutes(5) },
+                            minutes = uiState.wakeProfile.defaultCommuteMinutes,
+                            onDecrease = { onAdjustDefaultCommuteMinutes(-5) },
+                            onIncrease = { onAdjustDefaultCommuteMinutes(5) },
                             decreaseTag = "commute_decrease_button",
                             increaseTag = "commute_increase_button",
                         )
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                        RoutineStepperRow(
+                            icon = Icons.Outlined.Timer,
+                            title = stringResource(R.string.settings_buffer_time_title),
+                            description = stringResource(R.string.settings_buffer_time_desc),
+                            minutes = uiState.wakeProfile.safetyBufferMinutes,
+                            onDecrease = { onAdjustSafetyBufferMinutes(-5) },
+                            onIncrease = { onAdjustSafetyBufferMinutes(5) },
+                            decreaseTag = "buffer_decrease_button",
+                            increaseTag = "buffer_increase_button",
+                        )
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(title = stringResource(R.string.settings_section_data)) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.settings_data_stats,
+                                uiState.classes.size,
+                                uiState.campuses.size,
+                                uiState.holidays.size,
+                                uiState.makeupClasses.size,
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_data_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FilledTonalButton(
+                                onClick = onLoadSampleTimetable,
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .weight(1f)
+                                    .testTag("settings_load_sample_button"),
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.action_load_sample), maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = { showClearAllDialog = true },
+                                shape = CircleShape,
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                ),
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .testTag("settings_clear_all_button"),
+                            ) {
+                                Text(stringResource(R.string.action_clear_all), maxLines = 1)
+                            }
+                        }
                     }
                 }
             }
@@ -281,10 +503,52 @@ fun SettingsScreen(
                 }
             }
 
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+            item { Spacer(modifier = Modifier.height(8.dp)) }
         }
+    }
+
+    if (showSemesterDialog) {
+        SemesterConfigDialog(
+            current = uiState.semesterConfig,
+            onDismiss = { showSemesterDialog = false },
+            onSave = { config ->
+                onSaveSemester(config)
+                showSemesterDialog = false
+            },
+        )
+    }
+
+    if (showCampusDialog) {
+        CampusEditorDialog(
+            existing = editingCampus,
+            onDismiss = { showCampusDialog = false },
+            onSave = { campus ->
+                onSaveCampus(campus)
+                showCampusDialog = false
+            },
+        )
+    }
+
+    deletingCampus?.let { campus ->
+        ConfirmDeleteDialog(
+            itemLabel = campus.name,
+            onDismiss = { deletingCampus = null },
+            onConfirm = {
+                onDeleteCampus(campus)
+                deletingCampus = null
+            },
+        )
+    }
+
+    if (showClearAllDialog) {
+        ConfirmDeleteDialog(
+            itemLabel = stringResource(R.string.action_clear_all),
+            onDismiss = { showClearAllDialog = false },
+            onConfirm = {
+                onClearAllTimetable()
+                showClearAllDialog = false
+            },
+        )
     }
 }
 

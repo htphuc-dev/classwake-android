@@ -73,3 +73,20 @@ val PreviewBannerBgDark = Color(0xFF143154)
 val PreviewBannerFgDark = Color(0xFFA8D1FF)
 val HeroOverlayStart = Color(0xE60D386E)
 val HeroOverlayEnd = Color(0x660B2240)
+
+// Overlap warning & holiday / makeup status tones
+val WarningBgLight = Color(0xFFFFF3E0)
+val WarningFgLight = Color(0xFF9A3E00)
+val WarningBgDark = Color(0xFF422709)
+val WarningFgDark = Color(0xFFFFC17D)
+
+val HolidayBgLight = Color(0xFFE8F5E9)
+val HolidayFgLight = Color(0xFF1B5E20)
+val HolidayBgDark = Color(0xFF14351A)
+val HolidayFgDark = Color(0xFFA5D6A7)
+
+val MakeupBgLight = Color(0xFFE0F2FE)
+val MakeupFgLight = Color(0xFF075985)
+val MakeupBgDark = Color(0xFF0C3650)
+val MakeupFgDark = Color(0xFF93DCFF)
+

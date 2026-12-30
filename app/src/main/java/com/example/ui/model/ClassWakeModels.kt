@@ -7,6 +7,12 @@ enum class ThemeMode(@StringRes val labelRes: Int) {
     SYSTEM(R.string.settings_theme_system),
     LIGHT(R.string.settings_theme_light),
     DARK(R.string.settings_theme_dark),
+    ;
+
+    companion object {
+        fun fromName(name: String?): ThemeMode =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: SYSTEM
+    }
 }
 
 enum class Weekday(
@@ -21,36 +27,52 @@ enum class Weekday(
     FRI(4, R.string.day_fri_short, R.string.day_fri_full),
     SAT(5, R.string.day_sat_short, R.string.day_sat_full),
     SUN(6, R.string.day_sun_short, R.string.day_sun_full),
+    ;
+
+    companion object {
+        fun fromOrder(order: Int): Weekday = entries.getOrElse(order.coerceIn(0, 6)) { MON }
+    }
 }
 
 enum class SessionType(@StringRes val labelRes: Int) {
     LECTURE(R.string.session_type_lecture),
     LAB(R.string.session_type_lab),
     SEMINAR(R.string.session_type_seminar),
+    ;
+
+    companion object {
+        fun fromName(name: String?): SessionType =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: LECTURE
+    }
 }
 
-data class ClassSession(
-    val id: String,
-    val subject: String,
-    val weekday: Weekday,
-    val startTime: String,
-    val endTime: String,
-    val room: String,
-    val lecturer: String,
-    val type: SessionType,
-    val isSample: Boolean = true,
-)
+enum class WeekRule(@StringRes val labelRes: Int, @StringRes val shortLabelRes: Int) {
+    WEEKLY(R.string.week_rule_weekly, R.string.week_rule_weekly_short),
+    ODD(R.string.week_rule_odd, R.string.week_rule_odd_short),
+    EVEN(R.string.week_rule_even, R.string.week_rule_even_short),
+    ;
 
-data class WakeAlarm(
-    val id: String,
-    val time: String,
-    val label: String,
-    val linkedClassSummary: String,
-    val repeatDays: List<Weekday>,
-    val leadMinutes: Int,
-    val isEnabled: Boolean,
-    val isSample: Boolean = true,
-)
+    companion object {
+        fun fromName(name: String?): WeekRule =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: WEEKLY
+    }
+}
+
+enum class WeekParity(@StringRes val labelRes: Int) {
+    ODD(R.string.week_parity_odd),
+    EVEN(R.string.week_parity_even),
+}
+
+enum class OccurrenceSource {
+    REGULAR,
+    MAKEUP,
+}
+
+enum class ScheduleTab(@StringRes val labelRes: Int) {
+    DAY(R.string.schedule_tab_day),
+    CLASSES(R.string.schedule_tab_classes),
+    EVENTS(R.string.schedule_tab_events),
+}
 
 enum class AppRoute(val route: String, @StringRes val labelRes: Int) {
     HOME("home", R.string.nav_home),
