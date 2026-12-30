@@ -3,17 +3,25 @@ package com.example.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.alarm.AlarmPermissionHelper
+import com.example.alarm.AlarmScheduler
+import com.example.data.local.AlarmOverrideEntity
+import com.example.data.local.AlarmSuppressionEntity
 import com.example.data.local.CampusEntity
 import com.example.data.local.ClassWakeDatabase
 import com.example.data.local.HolidayEntity
 import com.example.data.local.MakeupClassEntity
+import com.example.data.local.ScheduledAlarmEntity
 import com.example.data.local.SemesterConfigEntity
 import com.example.data.local.TimetableClassEntity
 import com.example.data.local.WakeProfileEntity
 import com.example.data.repository.TimetableRepository
 import com.example.data.util.SimpleDate
+import com.example.domain.AlarmPlanEngine
 import com.example.domain.DayScheduleResult
+import com.example.domain.PlannedAlarm
 import com.example.domain.SessionGroup
+import com.example.domain.SuppressionScope
 import com.example.domain.TimetableEngine
 import com.example.domain.WeekInfo
 import com.example.ui.model.ScheduleTab
@@ -31,6 +39,9 @@ data class LocalUiControls(
     val selectedDate: SimpleDate = SimpleDate.today(),
     val scheduleTab: ScheduleTab = ScheduleTab.DAY,
     val message: String? = null,
+    val showConsentDialog: Boolean = false,
+    val hasExactAlarmPermission: Boolean = true,
+    val hasNotificationPermission: Boolean = true,
 )
 
 private data class RepoSnapshot(
@@ -40,6 +51,9 @@ private data class RepoSnapshot(
     val classes: List<TimetableClassEntity>,
     val holidays: List<HolidayEntity>,
     val makeups: List<MakeupClassEntity>,
+    val overrides: List<AlarmOverrideEntity>,
+    val suppressions: List<AlarmSuppressionEntity>,
+    val scheduledAlarms: List<ScheduledAlarmEntity>,
 )
 
 data class ClassWakeUiState(
@@ -53,9 +67,17 @@ data class ClassWakeUiState(
     val classes: List<TimetableClassEntity> = emptyList(),
     val holidays: List<HolidayEntity> = emptyList(),
     val makeupClasses: List<MakeupClassEntity> = emptyList(),
+    val alarmOverrides: List<AlarmOverrideEntity> = emptyList(),
+    val alarmSuppressions: List<AlarmSuppressionEntity> = emptyList(),
+    val scheduledAlarms: List<ScheduledAlarmEntity> = emptyList(),
+    val plannedAlarms: List<PlannedAlarm> = emptyList(),
     val daySchedule: DayScheduleResult? = null,
     val weekDaySchedules: List<DayScheduleResult> = emptyList(),
     val upcomingDays: List<DayScheduleResult> = emptyList(),
+    val hasExactAlarmPermission: Boolean = true,
+    val hasNotificationPermission: Boolean = true,
+    val showConsentDialog: Boolean = false,
+    val skippedPastCount: Int = 0,
     val statusMessage: String? = null,
 ) {
     val themeMode: ThemeMode
@@ -67,24 +89,29 @@ data class ClassWakeUiState(
     val upcomingGroups: List<SessionGroup>
         get() = upcomingDays.flatMap { it.groups }
 
-    val nextUpcomingGroup: SessionGroup?
-        get() = upcomingGroups.firstOrNull()
+    val nextPlannedAlarm: PlannedAlarm?
+        get() = plannedAlarms.firstOrNull { !it.isSuppressed && it.status != com.example.domain.PlannedAlarmStatus.SKIPPED_PAST }
+
+    val scheduledRegularCount: Int
+        get() = scheduledAlarms.count { !it.isSnooze }
 
     val upcomingOverlapCount: Int
         get() = upcomingDays.sumOf { it.allOverlaps.size }
-
-    val confirmedMakeupCount: Int
-        get() = makeupClasses.count { it.isConfirmed }
-
-    val pendingMakeupCount: Int
-        get() = makeupClasses.count { !it.isConfirmed }
 }
 
 class ClassWakeViewModel(
     private val repository: TimetableRepository,
+    private val alarmScheduler: AlarmScheduler,
+    private val checkExactAlarmPermission: () -> Boolean,
+    private val checkNotificationPermission: () -> Boolean,
 ) : ViewModel() {
 
-    private val localControls = MutableStateFlow(LocalUiControls())
+    private val localControls = MutableStateFlow(
+        LocalUiControls(
+            hasExactAlarmPermission = checkExactAlarmPermission(),
+            hasNotificationPermission = checkNotificationPermission(),
+        ),
+    )
 
     private val repoFlow = combine(
         repository.campuses,
@@ -93,6 +120,9 @@ class ClassWakeViewModel(
         repository.classes,
         repository.holidays,
         repository.makeupClasses,
+        repository.alarmOverrides,
+        repository.alarmSuppressions,
+        repository.scheduledAlarms,
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         RepoSnapshot(
@@ -102,6 +132,9 @@ class ClassWakeViewModel(
             classes = args[3] as List<TimetableClassEntity>,
             holidays = args[4] as List<HolidayEntity>,
             makeups = args[5] as List<MakeupClassEntity>,
+            overrides = args[6] as List<AlarmOverrideEntity>,
+            suppressions = args[7] as List<AlarmSuppressionEntity>,
+            scheduledAlarms = args[8] as List<ScheduledAlarmEntity>,
         )
     }
 
@@ -143,6 +176,22 @@ class ClassWakeViewModel(
             wakeProfile = snapshot.wakeProfile,
         )
 
+        val plan = AlarmPlanEngine.buildSyncPlan(
+            fromDate = controls.today,
+            horizonDays = AlarmPlanEngine.DEFAULT_SYNC_HORIZON_DAYS,
+            nowEpochMillis = System.currentTimeMillis(),
+            semester = snapshot.semester,
+            campuses = snapshot.campuses,
+            classes = snapshot.classes,
+            holidays = snapshot.holidays,
+            makeupClasses = snapshot.makeups,
+            wakeProfile = snapshot.wakeProfile,
+            overrides = snapshot.overrides,
+            suppressions = snapshot.suppressions,
+            existingSnoozes = snapshot.scheduledAlarms.filter { it.isSnooze },
+            hasExactAlarmPermission = controls.hasExactAlarmPermission,
+        )
+
         ClassWakeUiState(
             isLoading = false,
             today = controls.today,
@@ -154,9 +203,17 @@ class ClassWakeViewModel(
             classes = snapshot.classes,
             holidays = snapshot.holidays,
             makeupClasses = snapshot.makeups,
+            alarmOverrides = snapshot.overrides,
+            alarmSuppressions = snapshot.suppressions,
+            scheduledAlarms = snapshot.scheduledAlarms,
+            plannedAlarms = plan.plannedAlarms,
             daySchedule = daySchedule,
             weekDaySchedules = weekDaySchedules,
             upcomingDays = upcomingDays,
+            hasExactAlarmPermission = controls.hasExactAlarmPermission,
+            hasNotificationPermission = controls.hasNotificationPermission,
+            showConsentDialog = controls.showConsentDialog,
+            skippedPastCount = plan.skippedPastCount,
             statusMessage = controls.message,
         )
     }.stateIn(
@@ -168,6 +225,7 @@ class ClassWakeViewModel(
     init {
         viewModelScope.launch {
             repository.ensureDefaultsSeeded()
+            refreshPermissionsAndSync(silent = true)
         }
     }
 
@@ -187,6 +245,10 @@ class ClassWakeViewModel(
         localControls.update { it.copy(scheduleTab = tab) }
     }
 
+    fun dismissConsentDialog() {
+        localControls.update { it.copy(showConsentDialog = false) }
+    }
+
     fun consumeMessage() {
         localControls.update { it.copy(message = null) }
     }
@@ -195,11 +257,80 @@ class ClassWakeViewModel(
         localControls.update { it.copy(message = text) }
     }
 
-    // Theme & local wake profile
+    fun refreshPermissionsAndSync(silent: Boolean = false) {
+        val exact = checkExactAlarmPermission()
+        val notif = checkNotificationPermission()
+        localControls.update {
+            it.copy(
+                hasExactAlarmPermission = exact,
+                hasNotificationPermission = notif,
+            )
+        }
+        viewModelScope.launch {
+            val report = alarmScheduler.syncAlarms()
+            if (!silent) {
+                reportSyncFeedback(baseMessage = null, report = report)
+            }
+        }
+    }
+
+    private fun reportSyncFeedback(
+        baseMessage: String?,
+        report: com.example.alarm.AlarmSyncReport,
+    ) {
+        val parts = mutableListOf<String>()
+        baseMessage?.let { parts.add(it) }
+        if (report.plan.invalidatedOverrideLabels.isNotEmpty()) {
+            val names = report.plan.invalidatedOverrideLabels.take(2).joinToString(", ")
+            parts.add("Đã bỏ giờ sửa tay và tính lại do lịch/hồ sơ đổi: $names.")
+        }
+        if (report.plan.skippedPastCount > 0) {
+            parts.add("Đã bỏ qua ${report.plan.skippedPastCount} buổi quá giờ.")
+        }
+        if (report.autoAlarmEnabled && !report.hasExactAlarmPermission) {
+            parts.add("Thiếu quyền báo thức chính xác — lịch đã lưu nhưng chưa đặt được chuông.")
+        }
+        if (parts.isNotEmpty()) {
+            postMessage(parts.joinToString(" "))
+        }
+    }
+
+    // Theme, auto-alarm & local wake profile
     fun setThemeMode(mode: ThemeMode) {
         val current = uiState.value.wakeProfile
         viewModelScope.launch {
             repository.saveWakeProfile(current.copy(themeMode = mode.name))
+        }
+    }
+
+    fun setAutoAlarmEnabled(enabled: Boolean) {
+        localControls.update { it.copy(showConsentDialog = false) }
+        val current = uiState.value.wakeProfile
+        viewModelScope.launch {
+            repository.saveWakeProfile(current.copy(autoAlarmEnabled = enabled))
+            if (!enabled) {
+                alarmScheduler.cancelAllAlarms()
+                postMessage("Đã tắt báo thức tự động và hủy toàn bộ chuông đã đặt / báo lại.")
+            } else {
+                val report = alarmScheduler.syncAlarms()
+                val msg = if (report.hasExactAlarmPermission) {
+                    "Đã bật và đặt ${report.scheduledCount} chuông báo thức."
+                } else {
+                    "Đã bật chế độ tự động nhưng còn thiếu quyền báo thức chính xác."
+                }
+                reportSyncFeedback(msg, report)
+            }
+        }
+    }
+
+    fun setMathChallengeEnabled(enabled: Boolean) {
+        val current = uiState.value.wakeProfile
+        viewModelScope.launch {
+            repository.saveWakeProfile(current.copy(mathChallengeEnabled = enabled))
+            postMessage(
+                if (enabled) "Đã bật thử thách toán học khi tắt chuông."
+                else "Đã tắt thử thách toán học.",
+            )
         }
     }
 
@@ -208,6 +339,7 @@ class ClassWakeViewModel(
         val updated = (current.prepMinutes + delta).coerceIn(15, 120)
         viewModelScope.launch {
             repository.saveWakeProfile(current.copy(prepMinutes = updated))
+            reportSyncFeedback("Đã cập nhật thời gian chuẩn bị ($updated phút).", alarmScheduler.syncAlarms())
         }
     }
 
@@ -216,6 +348,7 @@ class ClassWakeViewModel(
         val updated = (current.defaultCommuteMinutes + delta).coerceIn(5, 90)
         viewModelScope.launch {
             repository.saveWakeProfile(current.copy(defaultCommuteMinutes = updated))
+            reportSyncFeedback("Đã cập nhật thời gian di chuyển mặc định ($updated phút).", alarmScheduler.syncAlarms())
         }
     }
 
@@ -224,6 +357,7 @@ class ClassWakeViewModel(
         val updated = (current.safetyBufferMinutes + delta).coerceIn(0, 45)
         viewModelScope.launch {
             repository.saveWakeProfile(current.copy(safetyBufferMinutes = updated))
+            reportSyncFeedback("Đã cập nhật thời gian dự phòng ($updated phút).", alarmScheduler.syncAlarms())
         }
     }
 
@@ -231,7 +365,7 @@ class ClassWakeViewModel(
     fun saveSemesterConfig(config: SemesterConfigEntity) {
         viewModelScope.launch {
             repository.saveSemesterConfig(config)
-            postMessage("Đã lưu cấu hình học kỳ và mốc tuần.")
+            reportSyncFeedback("Đã lưu cấu hình học kỳ và đồng bộ báo thức.", alarmScheduler.syncAlarms())
         }
     }
 
@@ -239,7 +373,11 @@ class ClassWakeViewModel(
     fun saveCampus(campus: CampusEntity) {
         viewModelScope.launch {
             repository.saveCampus(campus)
-            postMessage(if (campus.id == 0L) "Đã thêm cơ sở học mới." else "Đã cập nhật cơ sở học.")
+            val report = alarmScheduler.syncAlarms()
+            reportSyncFeedback(
+                if (campus.id == 0L) "Đã thêm cơ sở học mới." else "Đã cập nhật cơ sở học.",
+                report,
+            )
         }
     }
 
@@ -258,14 +396,22 @@ class ClassWakeViewModel(
     fun saveClass(entity: TimetableClassEntity) {
         viewModelScope.launch {
             repository.saveClass(entity)
-            postMessage(if (entity.id == 0L) "Đã thêm môn học vào thời khóa biểu." else "Đã cập nhật môn học.")
+            val report = alarmScheduler.syncAlarms()
+            val promptConsent = !report.autoAlarmEnabled && report.plan.plannedAlarms.isNotEmpty()
+            if (promptConsent) {
+                localControls.update { it.copy(showConsentDialog = true) }
+            }
+            reportSyncFeedback(
+                if (entity.id == 0L) "Đã lưu môn học vào thời khóa biểu." else "Đã cập nhật môn học.",
+                report,
+            )
         }
     }
 
     fun deleteClass(entity: TimetableClassEntity) {
         viewModelScope.launch {
             repository.deleteClass(entity)
-            postMessage("Đã xóa môn học.")
+            reportSyncFeedback("Đã xóa môn học và hủy chuông cũ liên quan.", alarmScheduler.syncAlarms())
         }
     }
 
@@ -273,14 +419,17 @@ class ClassWakeViewModel(
     fun saveHoliday(entity: HolidayEntity) {
         viewModelScope.launch {
             repository.saveHoliday(entity)
-            postMessage(if (entity.id == 0L) "Đã thêm lịch nghỉ lễ." else "Đã cập nhật lịch nghỉ lễ.")
+            reportSyncFeedback(
+                "Đã lưu ngày nghỉ lễ — chuông thường quy tương ứng đã tự hủy (trừ học bù đã xác nhận).",
+                alarmScheduler.syncAlarms(),
+            )
         }
     }
 
     fun deleteHoliday(entity: HolidayEntity) {
         viewModelScope.launch {
             repository.deleteHoliday(entity)
-            postMessage("Đã xóa lịch nghỉ lễ.")
+            reportSyncFeedback("Đã xóa ngày nghỉ lễ và đồng bộ lại chuông.", alarmScheduler.syncAlarms())
         }
     }
 
@@ -288,20 +437,22 @@ class ClassWakeViewModel(
     fun saveMakeup(entity: MakeupClassEntity) {
         viewModelScope.launch {
             repository.saveMakeup(entity)
+            val report = alarmScheduler.syncAlarms()
             val status = if (entity.isConfirmed) "đã xác nhận" else "chờ xác nhận"
-            postMessage(
-                if (entity.id == 0L) "Đã thêm buổi học bù ($status)."
-                else "Đã cập nhật buổi học bù ($status).",
-            )
+            if (entity.isConfirmed && !report.autoAlarmEnabled) {
+                localControls.update { it.copy(showConsentDialog = true) }
+            }
+            reportSyncFeedback("Đã lưu buổi học bù ($status).", report)
         }
     }
 
     fun setMakeupConfirmed(entity: MakeupClassEntity, confirmed: Boolean) {
         viewModelScope.launch {
             repository.setMakeupConfirmed(entity, confirmed)
-            postMessage(
-                if (confirmed) "Đã xác nhận buổi học bù — đã tính vào lịch."
+            reportSyncFeedback(
+                if (confirmed) "Đã xác nhận buổi học bù — đã tính vào lịch & báo thức."
                 else "Đã chuyển buổi học bù về chờ xác nhận.",
+                alarmScheduler.syncAlarms(),
             )
         }
     }
@@ -309,37 +460,115 @@ class ClassWakeViewModel(
     fun deleteMakeup(entity: MakeupClassEntity) {
         viewModelScope.launch {
             repository.deleteMakeup(entity)
-            postMessage("Đã xóa buổi học bù.")
+            reportSyncFeedback("Đã xóa buổi học bù.", alarmScheduler.syncAlarms())
         }
     }
 
-    // Convenience local sample data loader / reset
+    // Per-session alarm overrides & suppressions
+    fun saveAlarmOverride(override: AlarmOverrideEntity) {
+        viewModelScope.launch {
+            repository.saveAlarmOverride(override)
+            reportSyncFeedback("Đã lưu giờ chuông / thời gian chuẩn bị riêng.", alarmScheduler.syncAlarms())
+        }
+    }
+
+    fun resetAlarmOverride(alarmKey: String) {
+        viewModelScope.launch {
+            repository.deleteAlarmOverride(alarmKey)
+            reportSyncFeedback("Đã đặt lại về giờ tính tự động.", alarmScheduler.syncAlarms())
+        }
+    }
+
+    fun suppressAlarm(planned: PlannedAlarm, scope: SuppressionScope) {
+        val label = planned.group.occurrences.firstOrNull()?.subject ?: planned.group.campusName
+        val entity = when (scope) {
+            SuppressionScope.SINGLE_DATE -> AlarmSuppressionEntity(
+                suppressionKey = AlarmPlanEngine.buildSingleSuppressionKey(
+                    planned.group.date.toIsoString(),
+                    planned.group.campusId,
+                    planned.group.firstStartTime,
+                ),
+                scope = scope.name,
+                dateIso = planned.group.date.toIsoString(),
+                weekdayOrder = null,
+                campusId = planned.group.campusId,
+                firstStartTime = planned.group.firstStartTime,
+                label = "$label (${planned.group.date.toShortDisplay()})",
+            )
+            SuppressionScope.RECURRING_SEMESTER -> AlarmSuppressionEntity(
+                suppressionKey = AlarmPlanEngine.buildRecurringSuppressionKey(
+                    planned.group.date.weekdayOrder,
+                    planned.group.campusId,
+                    planned.group.firstStartTime,
+                ),
+                scope = scope.name,
+                dateIso = null,
+                weekdayOrder = planned.group.date.weekdayOrder,
+                campusId = planned.group.campusId,
+                firstStartTime = planned.group.firstStartTime,
+                label = "$label (mọi tuần ${planned.group.firstStartTime})",
+            )
+        }
+        viewModelScope.launch {
+            repository.saveSuppression(entity)
+            val msg = if (scope == SuppressionScope.SINGLE_DATE) {
+                "Đã tắt báo thức cho ngày ${planned.group.date.toDisplayString()}."
+            } else {
+                "Đã tắt báo thức cho mọi tuần trong học kỳ."
+            }
+            reportSyncFeedback(msg, alarmScheduler.syncAlarms())
+        }
+    }
+
+    fun unsuppressAlarm(suppressionKey: String) {
+        viewModelScope.launch {
+            repository.deleteSuppression(suppressionKey)
+            reportSyncFeedback("Đã bật lại báo thức cho buổi này.", alarmScheduler.syncAlarms())
+        }
+    }
+
+    // Convenience local sample loader / clear
     fun loadSampleTimetable() {
         viewModelScope.launch {
             repository.loadSampleTimetable(localControls.value.today)
+            val report = alarmScheduler.syncAlarms()
             localControls.update {
                 it.copy(
                     selectedDate = it.today.startOfWeek(),
-                    message = "Đã nạp thời khóa biểu mẫu cục bộ (có tuần lẻ/chẵn, gộp ca, trùng giờ, nghỉ lễ & học bù).",
+                    showConsentDialog = !report.autoAlarmEnabled && report.plan.plannedAlarms.isNotEmpty(),
                 )
             }
+            reportSyncFeedback(
+                "Đã nạp thời khóa biểu mẫu cục bộ.",
+                report,
+            )
         }
     }
 
     fun clearAllTimetable() {
         viewModelScope.launch {
             repository.clearTimetableRecords()
-            postMessage("Đã xóa toàn bộ môn học, nghỉ lễ và học bù.")
+            alarmScheduler.cancelAllAlarms()
+            postMessage("Đã xóa toàn bộ môn học, nghỉ lễ, học bù và hủy mọi báo thức.")
         }
     }
 
     companion object {
-        fun provideFactory(repository: TimetableRepository): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return ClassWakeViewModel(repository) as T
-                }
+        fun provideFactory(
+            repository: TimetableRepository,
+            alarmScheduler: AlarmScheduler,
+            checkExactAlarmPermission: () -> Boolean,
+            checkNotificationPermission: () -> Boolean,
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return ClassWakeViewModel(
+                    repository = repository,
+                    alarmScheduler = alarmScheduler,
+                    checkExactAlarmPermission = checkExactAlarmPermission,
+                    checkNotificationPermission = checkNotificationPermission,
+                ) as T
             }
+        }
     }
 }

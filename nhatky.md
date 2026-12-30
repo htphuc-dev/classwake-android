@@ -39,3 +39,17 @@ Google AI Studio tạo phần quản lý lịch bằng Room, các màn hình nh�
 Lần dựng đầu thành công APK nhưng kiểm thử thiếu thư viện AndroidX Test. Đã bổ sung thư viện và chạy lại `assembleDebug testDebugUnitTest` thành công. Có 9 kiểm thử, 0 lỗi. Chưa xác nhận trực tiếp giao diện bản này trên máy ảo.
 
 Xem [hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md). Báo thức hệ thống, OCR và thông báo vẫn đang triển khai.
+
+## Giai đoạn 4 — Báo thức hệ thống
+
+Google AI Studio tạo bộ tính giờ, tùy chọn bật/tắt theo ngày hoặc học kỳ, AlarmManager, giao diện chuông, thử thách và báo lại. Bổ sung kiểm tra buổi còn hợp lệ trước khi reo và lịch làm mới định kỳ cho phạm vi đặt chuông 21 ngày.
+
+Đã chạy `assembleDebug testDebugUnitTest` thành công với 16 kiểm thử, 0 lỗi. Đã cài bản cập nhật trên máy ảo và mở màn hình báo thức, thử giao diện chuông. Màn thử là bản xem trước giao diện. Việc reo thực tế khi khóa màn hình, sau khởi động lại và khi thiết bị tiết kiệm pin cần được kiểm tra thêm trên thiết bị.
+
+Ảnh minh chứng
+
+![Lịch lưu trong Room](docs/images/timetable-room.png)
+
+![Màn hình báo thức](docs/images/alarm-settings.png)
+
+![Xem trước màn chuông](docs/images/ringing-preview.png)

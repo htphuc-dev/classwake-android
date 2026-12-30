@@ -1,5 +1,9 @@
 package com.example.ui.navigation
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,6 +59,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
+import com.example.ui.components.AutoAlarmConsentDialog
 import com.example.ui.model.AppRoute
 import com.example.ui.screens.AlarmsScreen
 import com.example.ui.screens.HomeScreen
@@ -85,6 +90,12 @@ fun ClassWakeApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) {
+        viewModel.refreshPermissionsAndSync(silent = true)
+    }
 
     LaunchedEffect(uiState.statusMessage) {
         uiState.statusMessage?.let { msg ->
@@ -245,6 +256,12 @@ fun ClassWakeApp(
                     composable(AppRoute.ALARMS.route) {
                         AlarmsScreen(
                             uiState = uiState,
+                            onToggleAutoAlarm = viewModel::setAutoAlarmEnabled,
+                            onRefreshPermissions = { viewModel.refreshPermissionsAndSync(silent = true) },
+                            onSaveOverride = viewModel::saveAlarmOverride,
+                            onResetOverride = viewModel::resetAlarmOverride,
+                            onSuppressAlarm = viewModel::suppressAlarm,
+                            onUnsuppressAlarm = viewModel::unsuppressAlarm,
                             onLoadSampleTimetable = viewModel::loadSampleTimetable,
                             onNavigateToSchedule = { navigateToTab(AppRoute.SCHEDULE) },
                         )
@@ -253,6 +270,8 @@ fun ClassWakeApp(
                         SettingsScreen(
                             uiState = uiState,
                             onSelectTheme = viewModel::setThemeMode,
+                            onToggleAutoAlarm = viewModel::setAutoAlarmEnabled,
+                            onToggleMathChallenge = viewModel::setMathChallengeEnabled,
                             onSaveSemester = viewModel::saveSemesterConfig,
                             onSaveCampus = viewModel::saveCampus,
                             onDeleteCampus = viewModel::deleteCampus,
@@ -266,5 +285,19 @@ fun ClassWakeApp(
                 }
             }
         }
+    }
+
+    if (uiState.showConsentDialog) {
+        AutoAlarmConsentDialog(
+            upcomingAlarms = uiState.plannedAlarms.filter { !it.isSuppressed },
+            hasExactAlarmPermission = uiState.hasExactAlarmPermission,
+            onDismiss = viewModel::dismissConsentDialog,
+            onEnableAutoAlarm = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !uiState.hasNotificationPermission) {
+                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                viewModel.setAutoAlarmEnabled(true)
+            },
+        )
     }
 }

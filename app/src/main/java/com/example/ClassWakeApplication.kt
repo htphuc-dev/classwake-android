@@ -1,6 +1,7 @@
 package com.example
 
 import android.app.Application
+import com.example.alarm.AlarmScheduler
 import com.example.data.local.ClassWakeDatabase
 import com.example.data.repository.TimetableRepository
 
@@ -16,6 +17,15 @@ class AppContainer(application: Application) {
             timetableClassDao = database.timetableClassDao(),
             holidayDao = database.holidayDao(),
             makeupClassDao = database.makeupClassDao(),
+            alarmOverrideDao = database.alarmOverrideDao(),
+            alarmSuppressionDao = database.alarmSuppressionDao(),
+            scheduledAlarmDao = database.scheduledAlarmDao(),
+        )
+    }
+    val alarmScheduler: AlarmScheduler by lazy {
+        AlarmScheduler(
+            context = application,
+            repository = timetableRepository,
         )
     }
 }

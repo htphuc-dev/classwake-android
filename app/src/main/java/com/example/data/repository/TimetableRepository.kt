@@ -1,5 +1,9 @@
 package com.example.data.repository
 
+import com.example.data.local.AlarmOverrideDao
+import com.example.data.local.AlarmOverrideEntity
+import com.example.data.local.AlarmSuppressionDao
+import com.example.data.local.AlarmSuppressionEntity
 import com.example.data.local.CampusDao
 import com.example.data.local.CampusEntity
 import com.example.data.local.ClassWakeDatabase
@@ -7,6 +11,8 @@ import com.example.data.local.HolidayDao
 import com.example.data.local.HolidayEntity
 import com.example.data.local.MakeupClassDao
 import com.example.data.local.MakeupClassEntity
+import com.example.data.local.ScheduledAlarmDao
+import com.example.data.local.ScheduledAlarmEntity
 import com.example.data.local.SemesterConfigDao
 import com.example.data.local.SemesterConfigEntity
 import com.example.data.local.TimetableClassDao
@@ -24,11 +30,17 @@ class TimetableRepository(
     private val timetableClassDao: TimetableClassDao,
     private val holidayDao: HolidayDao,
     private val makeupClassDao: MakeupClassDao,
+    private val alarmOverrideDao: AlarmOverrideDao,
+    private val alarmSuppressionDao: AlarmSuppressionDao,
+    private val scheduledAlarmDao: ScheduledAlarmDao,
 ) {
     val campuses: Flow<List<CampusEntity>> = campusDao.observeAll()
     val classes: Flow<List<TimetableClassEntity>> = timetableClassDao.observeAll()
     val holidays: Flow<List<HolidayEntity>> = holidayDao.observeAll()
     val makeupClasses: Flow<List<MakeupClassEntity>> = makeupClassDao.observeAll()
+    val alarmOverrides: Flow<List<AlarmOverrideEntity>> = alarmOverrideDao.observeAll()
+    val alarmSuppressions: Flow<List<AlarmSuppressionEntity>> = alarmSuppressionDao.observeAll()
+    val scheduledAlarms: Flow<List<ScheduledAlarmEntity>> = scheduledAlarmDao.observeAll()
 
     val semesterConfig: Flow<SemesterConfigEntity> = semesterConfigDao.observe().map {
         it ?: ClassWakeDatabase.defaultSemesterConfig()
@@ -37,6 +49,19 @@ class TimetableRepository(
     val wakeProfile: Flow<WakeProfileEntity> = wakeProfileDao.observe().map {
         it ?: WakeProfileEntity()
     }
+
+    suspend fun getCampusesSnapshot(): List<CampusEntity> = campusDao.getAll()
+    suspend fun getSemesterSnapshot(): SemesterConfigEntity =
+        semesterConfigDao.get() ?: ClassWakeDatabase.defaultSemesterConfig()
+    suspend fun getWakeProfileSnapshot(): WakeProfileEntity =
+        wakeProfileDao.get() ?: WakeProfileEntity()
+    suspend fun getClassesSnapshot(): List<TimetableClassEntity> = timetableClassDao.getAll()
+    suspend fun getHolidaysSnapshot(): List<HolidayEntity> = holidayDao.getAll()
+    suspend fun getMakeupsSnapshot(): List<MakeupClassEntity> = makeupClassDao.getAll()
+    suspend fun getOverridesSnapshot(): List<AlarmOverrideEntity> = alarmOverrideDao.getAll()
+    suspend fun getSuppressionsSnapshot(): List<AlarmSuppressionEntity> = alarmSuppressionDao.getAll()
+    suspend fun getScheduledAlarmsSnapshot(): List<ScheduledAlarmEntity> = scheduledAlarmDao.getAll()
+    suspend fun getSnoozesSnapshot(): List<ScheduledAlarmEntity> = scheduledAlarmDao.getAllSnoozes()
 
     suspend fun ensureDefaultsSeeded() {
         if (campusDao.getAll().isEmpty()) {
@@ -107,19 +132,27 @@ class TimetableRepository(
 
     suspend fun deleteMakeup(item: MakeupClassEntity) = makeupClassDao.delete(item)
 
+    // Alarm overrides
+    suspend fun saveAlarmOverride(item: AlarmOverrideEntity) = alarmOverrideDao.upsert(item)
+    suspend fun deleteAlarmOverride(alarmKey: String) = alarmOverrideDao.deleteByKey(alarmKey)
+
+    // Alarm suppressions
+    suspend fun saveSuppression(item: AlarmSuppressionEntity) = alarmSuppressionDao.upsert(item)
+    suspend fun deleteSuppression(key: String) = alarmSuppressionDao.deleteByKey(key)
+
+    // Scheduled alarm records
+    suspend fun upsertScheduledAlarm(item: ScheduledAlarmEntity) = scheduledAlarmDao.upsert(item)
+    suspend fun deleteScheduledAlarm(alarmKey: String) = scheduledAlarmDao.deleteByKey(alarmKey)
+    suspend fun clearScheduledAlarms() = scheduledAlarmDao.deleteAll()
+
     suspend fun clearTimetableRecords() {
         timetableClassDao.deleteAll()
         holidayDao.deleteAll()
         makeupClassDao.deleteAll()
+        alarmOverrideDao.deleteAll()
+        alarmSuppressionDao.deleteAll()
     }
 
-    /**
-     * Nạp bộ dữ liệu mẫu cục bộ vào Room để người dùng dễ thử nghiệm:
-     * - Môn hàng tuần, tuần lẻ, tuần chẵn
-     * - Nhóm môn cùng cơ sở cách nhau 15 phút & 60 phút
-     * - Cặp môn trùng giờ để minh họa cảnh báo trùng lịch
-     * - Một ngày nghỉ lễ & một buổi học bù đã xác nhận + một buổi chờ xác nhận
-     */
     suspend fun loadSampleTimetable(today: SimpleDate = SimpleDate.today()) {
         ensureDefaultsSeeded()
         clearTimetableRecords()
@@ -142,7 +175,6 @@ class TimetableRepository(
             ),
         )
 
-        // Thứ Hai: 2 môn liền mạch cùng Cơ sở chính (nghỉ 15 phút -> gộp chung) + 1 môn cách > 60 phút
         timetableClassDao.insert(
             TimetableClassEntity(
                 subject = "Lập trình thiết bị di động",
@@ -183,7 +215,6 @@ class TimetableRepository(
             ),
         )
 
-        // Thứ Ba: 1 môn tuần lẻ + 1 môn tuần chẵn
         timetableClassDao.insert(
             TimetableClassEntity(
                 subject = "Xác suất & Thống kê",
@@ -211,7 +242,6 @@ class TimetableRepository(
             ),
         )
 
-        // Thứ Tư: 2 môn cách đúng 60 phút (gộp chung)
         timetableClassDao.insert(
             TimetableClassEntity(
                 subject = "Cơ sở dữ liệu",
@@ -239,7 +269,6 @@ class TimetableRepository(
             ),
         )
 
-        // Thứ Năm: minh họa trùng giờ cùng cơ sở để người dùng thấy cảnh báo trực quan
         timetableClassDao.insert(
             TimetableClassEntity(
                 subject = "Thiết kế giao diện UI/UX",
@@ -267,7 +296,6 @@ class TimetableRepository(
             ),
         )
 
-        // Thứ Sáu: môn học buổi sáng
         timetableClassDao.insert(
             TimetableClassEntity(
                 subject = "Mạng máy tính",
@@ -282,7 +310,6 @@ class TimetableRepository(
             ),
         )
 
-        // Nghỉ lễ mẫu vào Thứ Bảy tuần hiện tại
         val holidayDate = weekStart.plusDays(5)
         holidayDao.insert(
             HolidayEntity(
@@ -293,7 +320,6 @@ class TimetableRepository(
             ),
         )
 
-        // 1 buổi học bù đã xác nhận (Thứ Sáu tuần hiện tại, nối tiếp môn Mạng máy tính sau 25 phút!)
         val confirmedMakeupDate = weekStart.plusDays(4)
         makeupClassDao.insert(
             MakeupClassEntity(
@@ -311,7 +337,6 @@ class TimetableRepository(
             ),
         )
 
-        // 1 buổi học bù chờ xác nhận (không tính vào nhóm tiết học/báo thức)
         val pendingMakeupDate = weekStart.plusDays(11)
         makeupClassDao.insert(
             MakeupClassEntity(

@@ -6,7 +6,7 @@
 
 Ứng dụng có bốn màn hình và lưu thời khóa biểu bằng Room. Có thể nhập môn học, cơ sở, học kỳ, ngày nghỉ và lịch học bù. Bộ tính buổi hỗ trợ quy tắc tuần và gợi ý giờ thức dậy.
 
-Báo thức hệ thống, OCR và nhắc lịch đang được triển khai. Ảnh bên dưới thuộc bản khung ban đầu.
+Đã bổ sung lập lịch báo thức hệ thống, tùy chọn và giao diện chuông. OCR và nhắc lịch đang được triển khai. Ảnh bên dưới thuộc bản khung ban đầu.
 ## Ảnh màn hình
 
 | Trang chủ | Lịch học |
@@ -54,4 +54,5 @@ Bổ sung họ tên, MSSV và lớp trước khi nộp bài.
 ## Giấy phép
 
 [MIT](LICENSE)
+
 

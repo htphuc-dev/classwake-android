@@ -19,6 +19,9 @@
     <string name="action_clear_all">Xóa lịch học</string>
     <string name="action_confirm">Xác nhận</string>
     <string name="action_today">Hôm nay</string>
+    <string name="action_reset">Đặt lại</string>
+    <string name="action_later">Để sau</string>
+    <string name="action_grant_permission">Cấp quyền</string>
     <string name="status_coming_soon">Sắp ra mắt</string>
     <string name="badge_sample_short">Mẫu</string>
     <string name="badge_makeup">Học bù</string>
@@ -26,6 +29,16 @@
     <string name="badge_makeup_pending">Chờ xác nhận</string>
     <string name="badge_holiday">Nghỉ lễ</string>
     <string name="badge_overlap">Trùng giờ</string>
+    <string name="badge_prev_day">Ngày trước</string>
+    <string name="badge_manual_time">Đã chỉnh tay</string>
+
+    <!-- Alarm status badges -->
+    <string name="alarm_status_scheduled">Đã đặt</string>
+    <string name="alarm_status_disabled">Tắt tự động</string>
+    <string name="alarm_status_missing_perm">Thiếu quyền báo thức</string>
+    <string name="alarm_status_suppressed_date">Đã tắt ngày này</string>
+    <string name="alarm_status_suppressed_semester">Đã tắt cả học kỳ</string>
+    <string name="alarm_status_past">Bỏ qua — đã qua giờ</string>
 
     <!-- Week rules & parity -->
     <string name="week_rule_weekly">Hàng tuần</string>
@@ -40,28 +53,29 @@
 
     <!-- Home screen -->
     <string name="home_greeting">Chào buổi sáng</string>
-    <string name="home_subtitle">Lịch học cục bộ lưu bằng Room</string>
-    <string name="home_wake_label">Giờ thức dậy dự kiến</string>
+    <string name="home_subtitle">Lịch học cục bộ &amp; báo thức thông minh</string>
+    <string name="home_wake_label">Giờ thức dậy tiếp theo</string>
     <string name="home_wake_placeholder">--:--</string>
-    <string name="home_wake_note_computed">%1$s • Trước %2$d phút • Chưa đặt báo thức thật</string>
+    <string name="home_wake_note_computed">%1$s • %2$s • Trước %3$d phút</string>
     <string name="home_wake_note_empty">Thêm môn học để tính giờ thức dậy tự động</string>
     <string name="home_next_class_label">Ca học sắp tới</string>
     <string name="home_next_class_empty_title">Chưa có ca học sắp tới</string>
-    <string name="home_next_class_empty_desc">Thêm môn học thủ công hoặc nạp dữ liệu mẫu để kiểm tra gộp ca, tuần lẻ/chẵn và cảnh báo trùng giờ.</string>
+    <string name="home_next_class_empty_desc">Thêm môn học thủ công hoặc nạp dữ liệu mẫu để kiểm tra gộp ca, tuần lẻ/chẵn và báo thức thật.</string>
     <string name="home_stat_profile_title">Hồ sơ thức dậy</string>
     <string name="home_stat_profile_value">%1$d phút chuẩn bị</string>
     <string name="home_stat_profile_sub">Di chuyển %1$d phút • Dự phòng %2$d phút</string>
-    <string name="home_stat_alarm_title">Ca cần báo thức</string>
-    <string name="home_stat_alarm_value">%1$d ca (14 ngày)</string>
-    <string name="home_stat_alarm_sub">Chưa lập lịch hệ thống</string>
+    <string name="home_stat_alarm_title">Trạng thái báo thức</string>
+    <string name="home_stat_alarm_value">%1$d đã đặt</string>
+    <string name="home_stat_alarm_value_off">Đang tắt tự động</string>
+    <string name="home_stat_alarm_value_perm">Thiếu quyền</string>
+    <string name="home_stat_alarm_sub">Mở trang Báo thức để quản lý</string>
     <string name="home_upcoming_groups_title">Ca học đã gộp sắp tới</string>
     <string name="home_see_schedule">Mở lịch học</string>
     <string name="home_add_class">Thêm môn học</string>
     <string name="home_overlap_banner">Phát hiện %1$d cảnh báo trùng giờ trong 14 ngày tới. Vui lòng kiểm tra lịch học.</string>
     <string name="home_roadmap_title">Để lại cho các giai đoạn sau</string>
     <string name="home_roadmap_ocr">Quét OCR lịch học</string>
-    <string name="home_roadmap_alarm">Báo thức Android thật</string>
-    <string name="home_roadmap_holiday">Nhắc nhở &amp; đồng bộ</string>
+    <string name="home_roadmap_holiday">Nhắc lịch &amp; đồng bộ</string>
     <string name="home_hero_cd">Minh họa buổi sáng yên bình bên bàn học</string>
 
     <!-- Schedule screen -->
@@ -75,7 +89,7 @@
     <string name="schedule_free_day_title">Không có tiết học</string>
     <string name="schedule_free_day_desc">Ngày này không có môn học hoặc lịch học bù đã xác nhận.</string>
     <string name="schedule_outside_semester">Ngày này nằm ngoài khoảng thời gian học kỳ đã cấu hình.</string>
-    <string name="schedule_holiday_suppressed">Đang nghỉ lễ "%1$s" — các tiết học thường quy đã được tạm ẩn.</string>
+    <string name="schedule_holiday_suppressed">Đang nghỉ lễ "%1$s" — các tiết học thường quy và chuông tương ứng đã tự hủy.</string>
     <string name="schedule_holiday_no_classes">Ngày nghỉ lễ: %1$s</string>
     <string name="schedule_empty_img_cd">Minh họa sổ thời khóa biểu đang trống</string>
     <string name="schedule_room_prefix">Phòng %1$s</string>
@@ -91,27 +105,84 @@
     <string name="schedule_add_makeup">Thêm học bù</string>
     <string name="schedule_no_holidays">Chưa có ngày nghỉ lễ nào.</string>
     <string name="schedule_no_makeups">Chưa có buổi học bù nào.</string>
-    <string name="schedule_makeup_unconfirmed_note">Chưa tính vào ca học &amp; giờ dậy vì chưa xác nhận.</string>
+    <string name="schedule_makeup_unconfirmed_note">Chưa tính vào ca học &amp; chuông vì chưa xác nhận.</string>
     <string name="schedule_replaces_date">Bù cho ngày %1$s</string>
 
     <!-- Alarms screen -->
     <string name="alarms_title">Báo thức</string>
-    <string name="alarms_subtitle">Giờ thức dậy tính từ ca học đã gộp</string>
-    <string name="alarms_notice_banner">Giai đoạn này chỉ tính toán &amp; hiển thị cục bộ — chưa lập lịch báo thức, chuông hay thông báo Android thật.</string>
-    <string name="alarms_next_label">Giờ dậy kế tiếp dự kiến</string>
+    <string name="alarms_subtitle">Đồng bộ tự động bằng AlarmManager</string>
+    <string name="alarms_auto_toggle_title">Tự động đặt báo thức</string>
+    <string name="alarms_auto_toggle_desc_on">Đang tự đồng bộ %1$d chuông hợp lệ trong 21 ngày tới.</string>
+    <string name="alarms_auto_toggle_desc_off">Mặc định tắt. Bật để đặt chuông thật cho các ca học tương lai.</string>
+    <string name="alarms_perm_exact_missing">Thiếu quyền báo thức chính xác — lịch vẫn được lưu, vui lòng cấp quyền để AlarmManager đặt chuông.</string>
+    <string name="alarms_perm_notif_missing">Chưa có quyền thông báo — bật để hiện thông báo toàn màn hình và báo lỡ khi tự dừng sau 3 phút.</string>
+    <string name="alarms_next_label">Chuông tiếp theo</string>
     <string name="alarms_empty_title">Chưa có ca thức dậy nào</string>
-    <string name="alarms_empty_desc">Khi có môn học hoặc lịch bù đã xác nhận trong 14 ngày tới, ClassWake sẽ tự gộp ca (khoảng nghỉ 0–60 phút cùng cơ sở) và tính giờ dậy.</string>
+    <string name="alarms_empty_desc">Khi có môn học hoặc lịch bù đã xác nhận trong 21 ngày tới, ClassWake sẽ tự gộp ca (khoảng nghỉ 0–60 phút cùng cơ sở) và tính giờ chuông.</string>
     <string name="alarms_empty_img_cd">Minh họa đồng hồ báo thức đang nghỉ</string>
     <string name="alarms_lead_breakdown">Chuẩn bị %1$dp + Di chuyển %2$dp + Dự phòng %3$dp = %4$dp</string>
+    <string name="alarms_action_edit_time">Chỉnh giờ</string>
+    <string name="alarms_action_mute">Tắt buổi này</string>
+    <string name="alarms_action_unmute">Bật lại</string>
+    <string name="alarms_test_ring">Thử màn reo</string>
+    <string name="alarms_skipped_past_banner">Có %1$d buổi đã qua giờ thức dậy nên được bỏ qua (không đặt chuông quá khứ).</string>
+    <string name="alarms_suppressed_section">Các buổi đang tắt (%1$d)</string>
+
+    <!-- Ringing Activity & Notifications -->
+    <string name="notif_channel_ringing_name">Chuông báo thức</string>
+    <string name="notif_channel_ringing_desc">Hiển thị toàn màn hình khi chuông ClassWake reo</string>
+    <string name="notif_channel_missed_name">Báo thức bị bỏ lỡ</string>
+    <string name="notif_channel_missed_desc">Thông báo khi báo thức tự dừng sau 3 phút không tương tác</string>
+    <string name="notif_missed_title">Bỏ lỡ báo thức lúc %1$s</string>
+    <string name="notif_missed_body">%1$s — %2$s (đã tự dừng sau 3 phút)</string>
+
+    <string name="ringing_dismiss">Tắt chuông</string>
+    <string name="ringing_snooze_remaining">Báo lại %1$d phút (còn %2$d/%3$d lần)</string>
+    <string name="ringing_snooze_exhausted">Đã dùng hết %1$d lần báo lại — vui lòng tắt chuông.</string>
+    <string name="ringing_math_title">Giải toán để tắt chuông</string>
+    <string name="ringing_math_hint">Nhập đáp án</string>
+    <string name="ringing_math_wrong">Đáp án chưa đúng, vui lòng thử lại.</string>
+    <string name="ringing_math_submit">Trả lời &amp; Tắt chuông</string>
+    <string name="ringing_math_refresh">Đổi phép tính khác</string>
+    <string name="ringing_emergency_hold_label">Dừng khẩn cấp (giữ 5 giây)</string>
+    <string name="ringing_emergency_holding">Tiếp tục giữ… còn %1$d giây</string>
+    <string name="ringing_safe_fallback_button">Dừng an toàn ngay</string>
+    <string name="ringing_safe_fallback_hint">Không giữ được nút? Mở dừng an toàn</string>
+    <string name="ringing_autostop_note">Chuông sẽ tự dừng sau 3 phút không tương tác và gửi thông báo bỏ lỡ.</string>
+
+    <!-- Alarm Dialogs -->
+    <string name="dialog_consent_title">Bật báo thức tự động?</string>
+    <string name="dialog_consent_desc">Đã lưu lịch học! Dưới đây là các giờ thức dậy dự kiến gần nhất. Bạn có muốn bật tự động đặt chuông qua AlarmManager không?</string>
+    <string name="dialog_consent_enable">Bật báo thức</string>
+    <string name="dialog_consent_perm_note">Lưu ý: bạn sẽ cần cấp quyền báo thức chính xác để chuông hoạt động ổn định.</string>
+
+    <string name="dialog_override_title">Chỉnh giờ chuông &amp; thời gian riêng</string>
+    <string name="dialog_override_desc">Giờ chỉnh tay sẽ được giữ nếu lịch, cơ sở và cấu hình cá nhân liên quan không đổi. Nếu dữ liệu đổi, app sẽ tự tính lại và thông báo.</string>
+    <string name="dialog_override_prep">Chuẩn bị riêng (phút, trống = mặc định)</string>
+    <string name="dialog_override_commute">Đi đường riêng (phút, trống = theo cơ sở)</string>
+    <string name="dialog_override_buffer">Dự phòng riêng (phút, trống = mặc định)</string>
+    <string name="dialog_override_manual_date">Ngày reo thủ công (YYYY-MM-DD)</string>
+    <string name="dialog_override_manual_time">Giờ reo thủ công (HH:mm)</string>
+
+    <string name="dialog_suppress_title">Tắt báo thức buổi này</string>
+    <string name="dialog_suppress_desc">Chọn phạm vi tắt báo thức cho "%1$s" (%2$s):</string>
+    <string name="dialog_suppress_single">Chỉ tắt ngày này (%1$s)</string>
+    <string name="dialog_suppress_recurring">Tắt mọi tuần trong học kỳ (%1$s • %2$s)</string>
 
     <!-- Settings screen -->
     <string name="settings_title">Cài đặt</string>
-    <string name="settings_subtitle">Cấu hình học kỳ, cơ sở &amp; hồ sơ thức dậy</string>
+    <string name="settings_subtitle">Cấu hình học kỳ, cơ sở &amp; báo thức</string>
     <string name="settings_section_appearance">Giao diện</string>
     <string name="settings_theme_label">Chế độ màu sắc</string>
     <string name="settings_theme_system">Hệ thống</string>
     <string name="settings_theme_light">Sáng</string>
     <string name="settings_theme_dark">Tối</string>
+
+    <string name="settings_section_alarm">Tùy chọn báo thức</string>
+    <string name="settings_math_title">Thử thách toán học khi tắt</string>
+    <string name="settings_math_desc">Bật để bắt buộc giải phép tính mới tắt được chuông (vẫn luôn có dừng khẩn cấp giữ 5 giây).</string>
+    <string name="settings_auto_alarm_title">Báo thức tự động theo lịch</string>
+    <string name="settings_auto_alarm_desc">Tắt tùy chọn này sẽ hủy toàn bộ chuông đã đặt và lịch báo lại.</string>
 
     <string name="settings_section_semester">Học kỳ &amp; mốc tuần</string>
     <string name="settings_semester_range">Từ %1$s đến %2$s</string>
@@ -134,18 +205,16 @@
 
     <string name="settings_section_data">Dữ liệu Room cục bộ</string>
     <string name="settings_data_stats">%1$d môn học • %2$d cơ sở • %3$d nghỉ lễ • %4$d học bù</string>
-    <string name="settings_data_desc">Toàn bộ dữ liệu lưu trên thiết bị bằng SQLite/Room, không gửi ra ngoài.</string>
+    <string name="settings_data_desc">Toàn bộ dữ liệu lưu trên thiết bị bằng SQLite/Room, khôi phục tự động sau khi khởi động lại máy hoặc đổi múi giờ.</string>
 
     <string name="settings_section_roadmap">Lộ trình phát triển</string>
     <string name="settings_roadmap_ocr_title">Nhận diện lịch học bằng OCR</string>
     <string name="settings_roadmap_ocr_desc">Chưa triển khai trong giai đoạn này</string>
-    <string name="settings_roadmap_alarm_title">Lập lịch báo thức Android</string>
-    <string name="settings_roadmap_alarm_desc">Sẽ bổ sung ở giai đoạn kế tiếp</string>
-    <string name="settings_roadmap_holiday_title">Nhắc nhở &amp; đồng bộ nâng cao</string>
+    <string name="settings_roadmap_holiday_title">Nhắc lịch &amp; đồng bộ nâng cao</string>
     <string name="settings_roadmap_holiday_desc">Hiện quản lý nghỉ lễ cục bộ thủ công</string>
 
     <string name="settings_section_about">Thông tin ứng dụng</string>
-    <string name="settings_about_version">Phiên bản 1.1 (Quản lý lịch học cục bộ)</string>
+    <string name="settings_about_version">Phiên bản 1.2 (Báo thức AlarmManager thật)</string>
     <string name="settings_about_package">Mã gói: com.classwake.app</string>
     <string name="settings_about_offline">Room SQLite cục bộ • Không khóa API</string>
 

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsBrightness
@@ -46,6 +45,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,6 +77,8 @@ import com.example.ui.viewmodel.ClassWakeUiState
 fun SettingsScreen(
     uiState: ClassWakeUiState,
     onSelectTheme: (ThemeMode) -> Unit,
+    onToggleAutoAlarm: (Boolean) -> Unit,
+    onToggleMathChallenge: (Boolean) -> Unit,
     onSaveSemester: (SemesterConfigEntity) -> Unit,
     onSaveCampus: (CampusEntity) -> Unit,
     onDeleteCampus: (CampusEntity) -> Unit,
@@ -171,6 +173,65 @@ fun SettingsScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(title = stringResource(R.string.settings_section_alarm)) {
+                    Column {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.settings_auto_alarm_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_auto_alarm_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = uiState.wakeProfile.autoAlarmEnabled,
+                                onCheckedChange = onToggleAutoAlarm,
+                                modifier = Modifier.testTag("settings_auto_alarm_switch"),
+                            )
+                        }
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.settings_math_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_math_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = uiState.wakeProfile.mathChallengeEnabled,
+                                onCheckedChange = onToggleMathChallenge,
+                                modifier = Modifier.testTag("settings_math_switch"),
+                            )
                         }
                     }
                 }
@@ -430,15 +491,6 @@ fun SettingsScreen(
                             icon = Icons.Outlined.DocumentScanner,
                             title = stringResource(R.string.settings_roadmap_ocr_title),
                             description = stringResource(R.string.settings_roadmap_ocr_desc),
-                        )
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                        RoadmapInfoRow(
-                            icon = Icons.Outlined.NotificationsActive,
-                            title = stringResource(R.string.settings_roadmap_alarm_title),
-                            description = stringResource(R.string.settings_roadmap_alarm_desc),
                         )
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),

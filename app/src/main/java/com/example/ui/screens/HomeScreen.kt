@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
-import com.example.domain.SessionGroup
+import com.example.domain.PlannedAlarm
 import com.example.domain.TimetableEngine
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SessionGroupCard
@@ -129,7 +128,7 @@ fun HomeScreen(
 
             item {
                 MorningHeroCard(
-                    nextGroup = uiState.nextUpcomingGroup,
+                    nextAlarm = uiState.nextPlannedAlarm,
                     onClickCard = onNavigateToSchedule,
                 )
             }
@@ -161,10 +160,15 @@ fun HomeScreen(
                         testTag = "home_prep_card",
                         modifier = Modifier.weight(1f),
                     )
+                    val alarmValueText = when {
+                        !uiState.wakeProfile.autoAlarmEnabled -> stringResource(R.string.home_stat_alarm_value_off)
+                        !uiState.hasExactAlarmPermission -> stringResource(R.string.home_stat_alarm_value_perm)
+                        else -> stringResource(R.string.home_stat_alarm_value, uiState.scheduledRegularCount)
+                    }
                     QuickSummaryCard(
                         icon = Icons.Outlined.Alarm,
                         title = stringResource(R.string.home_stat_alarm_title),
-                        value = stringResource(R.string.home_stat_alarm_value, uiState.upcomingGroups.size),
+                        value = alarmValueText,
                         subtitle = stringResource(R.string.home_stat_alarm_sub),
                         onClick = onNavigateToAlarms,
                         testTag = "home_alarm_card",
@@ -246,7 +250,6 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             RoadmapTag(Icons.Outlined.DocumentScanner, stringResource(R.string.home_roadmap_ocr))
-                            RoadmapTag(Icons.Outlined.NotificationsActive, stringResource(R.string.home_roadmap_alarm))
                             RoadmapTag(Icons.Outlined.EventAvailable, stringResource(R.string.home_roadmap_holiday))
                         }
                     }
@@ -260,7 +263,7 @@ fun HomeScreen(
 
 @Composable
 private fun MorningHeroCard(
-    nextGroup: SessionGroup?,
+    nextAlarm: PlannedAlarm?,
     onClickCard: () -> Unit,
 ) {
     val previewPainter = if (LocalInspectionMode.current) {
@@ -268,6 +271,7 @@ private fun MorningHeroCard(
     } else {
         null
     }
+    val nextGroup = nextAlarm?.group
     val firstClass = nextGroup?.occurrences?.firstOrNull()
 
     Surface(
@@ -324,22 +328,41 @@ private fun MorningHeroCard(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                Text(
-                    text = nextGroup?.suggestedWakeTime ?: stringResource(R.string.home_wake_placeholder),
-                    fontFamily = JetBrainsMonoFamily,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.displayLarge,
-                    color = Color.White,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = nextAlarm?.wakeTime ?: stringResource(R.string.home_wake_placeholder),
+                        fontFamily = JetBrainsMonoFamily,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.displayLarge,
+                        color = Color.White,
+                    )
+                    if (nextAlarm != null && nextAlarm.dayOffsetFromClass < 0) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White.copy(alpha = 0.24f),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.badge_prev_day),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = if (nextGroup != null) {
+                    text = if (nextAlarm != null && nextGroup != null) {
                         stringResource(
                             R.string.home_wake_note_computed,
-                            "${stringResource(nextGroup.date.weekday.shortLabelRes)} ${nextGroup.date.toShortDisplay()}",
-                            nextGroup.totalLeadMinutes,
+                            "${stringResource(nextAlarm.wakeDate.weekday.shortLabelRes)} ${nextAlarm.wakeDate.toShortDisplay()}",
+                            nextGroup.campusName,
+                            nextAlarm.totalLeadMinutes,
                         )
                     } else {
                         stringResource(R.string.home_wake_note_empty)

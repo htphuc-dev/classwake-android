@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.util.SimpleDate
 import kotlinx.coroutines.CoroutineScope
@@ -18,8 +19,11 @@ import kotlinx.coroutines.launch
         TimetableClassEntity::class,
         HolidayEntity::class,
         MakeupClassEntity::class,
+        AlarmOverrideEntity::class,
+        AlarmSuppressionEntity::class,
+        ScheduledAlarmEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class ClassWakeDatabase : RoomDatabase() {
@@ -29,10 +33,71 @@ abstract class ClassWakeDatabase : RoomDatabase() {
     abstract fun timetableClassDao(): TimetableClassDao
     abstract fun holidayDao(): HolidayDao
     abstract fun makeupClassDao(): MakeupClassDao
+    abstract fun alarmOverrideDao(): AlarmOverrideDao
+    abstract fun alarmSuppressionDao(): AlarmSuppressionDao
+    abstract fun scheduledAlarmDao(): ScheduledAlarmDao
 
     companion object {
         @Volatile
         private var INSTANCE: ClassWakeDatabase? = null
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE wake_profile ADD COLUMN autoAlarmEnabled INTEGER NOT NULL DEFAULT 0",
+                )
+                db.execSQL(
+                    "ALTER TABLE wake_profile ADD COLUMN mathChallengeEnabled INTEGER NOT NULL DEFAULT 0",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS alarm_overrides (
+                        alarmKey TEXT NOT NULL PRIMARY KEY,
+                        sourceFingerprint TEXT NOT NULL,
+                        customPrepMinutes INTEGER,
+                        customCommuteMinutes INTEGER,
+                        customBufferMinutes INTEGER,
+                        manualWakeDateIso TEXT,
+                        manualWakeTime TEXT,
+                        updatedAtMillis INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS alarm_suppressions (
+                        suppressionKey TEXT NOT NULL PRIMARY KEY,
+                        scope TEXT NOT NULL,
+                        dateIso TEXT,
+                        weekdayOrder INTEGER,
+                        campusId INTEGER NOT NULL,
+                        firstStartTime TEXT,
+                        label TEXT NOT NULL,
+                        createdAtMillis INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS scheduled_alarms (
+                        alarmKey TEXT NOT NULL PRIMARY KEY,
+                        requestCode INTEGER NOT NULL,
+                        triggerEpochMillis INTEGER NOT NULL,
+                        sourceFingerprint TEXT NOT NULL,
+                        isSnooze INTEGER NOT NULL,
+                        snoozeCount INTEGER NOT NULL,
+                        parentAlarmKey TEXT,
+                        title TEXT NOT NULL,
+                        subtitle TEXT NOT NULL,
+                        classDateIso TEXT NOT NULL,
+                        wakeDateIso TEXT NOT NULL,
+                        wakeTime TEXT NOT NULL,
+                        campusName TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
 
         fun getInstance(context: Context): ClassWakeDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -47,6 +112,7 @@ abstract class ClassWakeDatabase : RoomDatabase() {
                 ClassWakeDatabase::class.java,
                 "classwake_local.db",
             )
+                .addMigrations(MIGRATION_1_2)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -57,7 +123,6 @@ abstract class ClassWakeDatabase : RoomDatabase() {
                         }
                     },
                 )
-                .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
         }
 
@@ -101,4 +166,3 @@ abstract class ClassWakeDatabase : RoomDatabase() {
         }
     }
 }
-

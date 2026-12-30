@@ -12,3 +12,11 @@
 ## Báo thức và nhắc lịch
 
 Các bước kiểm thử báo thức thật và thông báo sẽ được bổ sung sau khi triển khai. Kiểm tra trên điện thoại thật khi có thể vì máy ảo có thể không phản ánh đầy đủ giới hạn chạy nền và âm thanh.
+
+## Báo thức hệ thống
+
+1. Thêm buổi học trong tương lai, kiểm tra giờ dự kiến và đồng ý bật tự động.
+2. Cấp quyền báo thức chính xác và thông báo khi Android yêu cầu. Kiểm tra trạng thái đã đặt.
+3. Đặt giờ thức dậy cách hiện tại vài phút, khóa màn hình và chờ chuông. Thử dừng, thử thách toán, giữ nút khẩn cấp 5 giây và báo lại 5 phút.
+4. Tắt một buổi cho ngày đó, sau đó thử tùy chọn mọi tuần. Thêm ngày nghỉ và kiểm tra chuông bị hủy. Thêm học bù đã xác nhận và kiểm tra giờ mới.
+5. Thử sửa giờ, thay đổi thời gian chuẩn bị, khởi động lại máy và từ chối quyền. Kiểm tra lịch vẫn lưu và trạng thái hiển thị phù hợp.
