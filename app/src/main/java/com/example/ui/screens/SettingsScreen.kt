@@ -491,6 +491,7 @@ fun SettingsScreen(
                             icon = Icons.Outlined.DocumentScanner,
                             title = stringResource(R.string.settings_roadmap_ocr_title),
                             description = stringResource(R.string.settings_roadmap_ocr_desc),
+                            showComingSoonPill = false,
                         )
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
@@ -720,6 +721,7 @@ private fun RoadmapInfoRow(
     icon: ImageVector,
     title: String,
     description: String,
+    showComingSoonPill: Boolean = true,
 ) {
     Row(
         modifier = Modifier
@@ -746,6 +748,8 @@ private fun RoadmapInfoRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        ComingSoonPill()
+        if (showComingSoonPill) {
+            ComingSoonPill()
+        }
     }
 }

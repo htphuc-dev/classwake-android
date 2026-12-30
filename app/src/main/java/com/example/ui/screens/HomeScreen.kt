@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DirectionsRun
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.rounded.WbSunny
@@ -249,7 +248,6 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            RoadmapTag(Icons.Outlined.DocumentScanner, stringResource(R.string.home_roadmap_ocr))
                             RoadmapTag(Icons.Outlined.EventAvailable, stringResource(R.string.home_roadmap_holiday))
                         }
                     }

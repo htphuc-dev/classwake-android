@@ -415,6 +415,28 @@ class ClassWakeViewModel(
         }
     }
 
+    fun confirmOcrImport(
+        confirmedDrafts: List<com.example.domain.ocr.OcrDraftClass>,
+        onSaved: () -> Unit = {},
+    ) {
+        val entities = confirmedDrafts
+            .filter { it.selected && !it.hasBlockingErrors }
+            .mapNotNull { it.toEntityOrNull() }
+        if (entities.isEmpty()) {
+            postMessage("Không có môn học hợp lệ nào để lưu.")
+            return
+        }
+        viewModelScope.launch {
+            entities.forEach { entity -> repository.saveClass(entity) }
+            val report = alarmScheduler.syncAlarms()
+            if (!report.autoAlarmEnabled && report.plan.plannedAlarms.isNotEmpty()) {
+                localControls.update { it.copy(showConsentDialog = true) }
+            }
+            reportSyncFeedback("Đã xác nhận & lưu ${entities.size} môn học từ OCR vào Room.", report)
+            onSaved()
+        }
+    }
+
     // Holidays
     fun saveHoliday(entity: HolidayEntity) {
         viewModelScope.launch {

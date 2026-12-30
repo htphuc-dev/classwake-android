@@ -63,10 +63,13 @@ import com.example.ui.components.AutoAlarmConsentDialog
 import com.example.ui.model.AppRoute
 import com.example.ui.screens.AlarmsScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.OcrImportScreen
 import com.example.ui.screens.ScheduleScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.viewmodel.ClassWakeUiState
 import com.example.ui.viewmodel.ClassWakeViewModel
+
+const val ROUTE_OCR_IMPORT = "ocr_import"
 
 private data class NavTabItem(
     val route: AppRoute,
@@ -114,6 +117,8 @@ fun ClassWakeApp(
         }
     }
 
+    val isOcrRoute = currentDestination?.route == ROUTE_OCR_IMPORT
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavRail = maxWidth >= 600.dp
 
@@ -122,7 +127,7 @@ fun ClassWakeApp(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
-                if (!useNavRail) {
+                if (!useNavRail && !isOcrRoute) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                         tonalElevation = 3.dp,
@@ -164,7 +169,7 @@ fun ClassWakeApp(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
-                if (useNavRail) {
+                if (useNavRail && !isOcrRoute) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                         modifier = Modifier.fillMaxHeight(),
@@ -251,6 +256,18 @@ fun ClassWakeApp(
                             onSetMakeupConfirmed = viewModel::setMakeupConfirmed,
                             onDeleteMakeup = viewModel::deleteMakeup,
                             onLoadSampleTimetable = viewModel::loadSampleTimetable,
+                            onOpenOcrImport = { navController.navigate(ROUTE_OCR_IMPORT) },
+                        )
+                    }
+                    composable(ROUTE_OCR_IMPORT) {
+                        OcrImportScreen(
+                            uiState = uiState,
+                            onBack = { navController.popBackStack() },
+                            onConfirmImport = { drafts ->
+                                viewModel.confirmOcrImport(drafts) {
+                                    navController.popBackStack()
+                                }
+                            },
                         )
                     }
                     composable(AppRoute.ALARMS.route) {

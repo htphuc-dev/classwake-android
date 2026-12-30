@@ -74,7 +74,6 @@
     <string name="home_add_class">Thêm môn học</string>
     <string name="home_overlap_banner">Phát hiện %1$d cảnh báo trùng giờ trong 14 ngày tới. Vui lòng kiểm tra lịch học.</string>
     <string name="home_roadmap_title">Để lại cho các giai đoạn sau</string>
-    <string name="home_roadmap_ocr">Quét OCR lịch học</string>
     <string name="home_roadmap_holiday">Nhắc lịch &amp; đồng bộ</string>
     <string name="home_hero_cd">Minh họa buổi sáng yên bình bên bàn học</string>
 
@@ -209,7 +208,7 @@
 
     <string name="settings_section_roadmap">Lộ trình phát triển</string>
     <string name="settings_roadmap_ocr_title">Nhận diện lịch học bằng OCR</string>
-    <string name="settings_roadmap_ocr_desc">Chưa triển khai trong giai đoạn này</string>
+    <string name="settings_roadmap_ocr_desc">Đã hỗ trợ quét trên thiết bị trong mục Lịch học (chưa xác nhận mẫu trường)</string>
     <string name="settings_roadmap_holiday_title">Nhắc lịch &amp; đồng bộ nâng cao</string>
     <string name="settings_roadmap_holiday_desc">Hiện quản lý nghỉ lễ cục bộ thủ công</string>
 
@@ -303,4 +302,77 @@
     <string name="cd_warning">Cảnh báo trùng giờ</string>
     <string name="cd_delete_item">Xóa mục</string>
     <string name="cd_edit_item">Chỉnh sửa mục</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_ocr_preview">Xem trước ảnh thời khóa biểu đã chọn</string>
+
+    <!-- OCR Import -->
+    <string name="schedule_import_ocr">Nhập từ ảnh</string>
+    <string name="ocr_title">Nhập lịch từ ảnh (OCR)</string>
+    <string name="ocr_privacy_banner">Xử lý trực tiếp trên thiết bị bằng ML Kit — không gửi ảnh lên máy chủ, không tự lưu ảnh vào bộ nhớ.</string>
+    <string name="ocr_template_unverified_banner">Chưa có mẫu ảnh trường đã xác nhận. Bộ phân tích lưới và bảng giờ tiết đang dùng cấu hình minh họa — vui lòng kiểm tra và chỉnh sửa trước khi xác nhận.</string>
+    <string name="ocr_pick_image">Chọn ảnh thời khóa biểu</string>
+    <string name="ocr_pick_another">Đổi ảnh</string>
+    <string name="ocr_rotate_90">Xoay 90°</string>
+    <string name="ocr_clear_image">Xóa ảnh</string>
+    <string name="ocr_run_scan">Quét OCR trên thiết bị</string>
+    <string name="ocr_rescan_grid">Phân tích lại</string>
+    <string name="ocr_load_demo">Thử dữ liệu minh họa</string>
+    <string name="ocr_demo_badge">Minh họa • chưa xác nhận mẫu trường</string>
+    <string name="ocr_scanning">Đang đọc chữ trên thiết bị…</string>
+    <string name="ocr_pick_cancelled">Đã hủy chọn ảnh.</string>
+    <string name="ocr_no_image_title">Chưa chọn ảnh</string>
+    <string name="ocr_no_image_desc">Chọn ảnh chụp màn hình hoặc ảnh thời khóa biểu từ thiết bị qua trình chọn ảnh Android (không cần cấp quyền bộ nhớ).</string>
+    <string name="ocr_rotation_label">Đang xoay: %1$d°</string>
+
+    <string name="ocr_config_title">Cấu hình lưới &amp; bảng giờ tiết</string>
+    <string name="ocr_config_auto_headers">Tự nhận dạng cột thứ (T2…CN)</string>
+    <string name="ocr_config_include_sunday">Bao gồm cột Chủ Nhật (7 cột)</string>
+    <string name="ocr_config_default_campus">Cơ sở mặc định khi ảnh không ghi rõ</string>
+    <string name="ocr_config_parity_mode">Cách đọc tuần chẵn / lẻ</string>
+    <string name="ocr_parity_mode_auto">Từ khóa (lẻ/chẵn/odd/even)</string>
+    <string name="ocr_parity_mode_symbol">Ký hiệu riêng ((L)/(C))</string>
+    <string name="ocr_parity_mode_weekly">Mặc định hàng tuần</string>
+    <string name="ocr_config_odd_pattern">Mẫu nhận dạng tuần lẻ</string>
+    <string name="ocr_config_even_pattern">Mẫu nhận dạng tuần chẵn</string>
+    <string name="ocr_config_grid_bounds">Biên vùng lưới dự phòng (0.0 – 1.0)</string>
+    <string name="ocr_config_left">Trái</string>
+    <string name="ocr_config_right">Phải</string>
+    <string name="ocr_config_top">Trên</string>
+    <string name="ocr_config_bottom">Dưới</string>
+    <string name="ocr_config_period_table_btn">Chỉnh bảng giờ tiết (%1$d tiết)</string>
+    <string name="ocr_period_table_title">Bảng giờ tiết (chưa xác nhận trường)</string>
+    <string name="ocr_period_table_desc">Sửa giờ bắt đầu/kết thúc (HH:mm) theo đúng trường của bạn, sau đó bấm Áp dụng để phân tích lại bản nháp.</string>
+    <string name="ocr_apply_reparse">Áp dụng &amp; phân tích lại</string>
+
+    <string name="ocr_draft_section_title">Bản nháp thời khóa biểu (%1$d/%2$d đã chọn)</string>
+    <string name="ocr_add_manual_draft">Thêm tay</string>
+    <string name="ocr_manual_fallback_title">Không nhận dạng được? Nhập tay ngay</string>
+    <string name="ocr_manual_fallback_desc">Bạn vẫn có thể thêm từng môn học trực tiếp vào bản nháp hoặc mở màn hình Lịch học để nhập thủ công.</string>
+    <string name="ocr_raw_text_toggle">Xem chữ gốc OCR</string>
+    <string name="ocr_confirm_button">Xác nhận &amp; lưu (%1$d môn)</string>
+    <string name="ocr_confirm_blocked_hint">Hãy sửa hoặc bỏ chọn %1$d mục đang thiếu thông tin bắt buộc / sai giờ trước khi lưu.</string>
+    <string name="ocr_confirm_empty_hint">Chưa có bản nháp hợp lệ nào được chọn. Dữ liệu Room và báo thức chưa bị thay đổi.</string>
+    <string name="ocr_confirm_overlap_title">Phát hiện trùng lịch</string>
+    <string name="ocr_confirm_overlap_desc">Có %1$d mục bản nháp trùng giờ với lịch hiện tại hoặc giữa các mục đã chọn. Bạn vẫn muốn lưu các mục này chứ?</string>
+    <string name="ocr_confirm_overlap_save">Vẫn lưu &amp; đồng bộ</string>
+    <string name="ocr_edit_draft_title">Chỉnh sửa bản nháp</string>
+    <string name="ocr_add_draft_title">Thêm bản nháp thủ công</string>
+    <string name="ocr_apply_period_time">Điền giờ từ bảng tiết</string>
+    <string name="ocr_field_period_start">Tiết đầu (tùy chọn)</string>
+    <string name="ocr_field_period_end">Tiết cuối (tùy chọn)</string>
+
+    <string name="ocr_warn_missing_subject">Thiếu tên môn</string>
+    <string name="ocr_warn_missing_weekday">Thiếu thứ</string>
+    <string name="ocr_warn_missing_time">Thiếu/sai định dạng giờ</string>
+    <string name="ocr_warn_invalid_time">Giờ kết thúc phải sau giờ bắt đầu</string>
+    <string name="ocr_warn_missing_campus">Chưa chọn cơ sở</string>
+    <string name="ocr_warn_missing_room">Thiếu phòng</string>
+    <string name="ocr_warn_uncertain_weekday">Thứ chưa chắc chắn</string>
+    <string name="ocr_warn_uncertain_week_rule">Tuần chẵn/lẻ chưa rõ</string>
+    <string name="ocr_warn_unverified_period">Giờ tính từ bảng tiết mẫu</string>
+    <string name="ocr_warn_overlap_existing">Trùng lịch hiện có</string>
+    <string name="ocr_warn_overlap_draft">Trùng mục khác trong bản nháp</string>
+    <string name="ocr_period_badge">Tiết %1$d–%2$d</string>
+    <string name="ocr_period_single_badge">Tiết %1$d</string>
+    <string name="ocr_saved_message">Đã xác nhận &amp; lưu %1$d môn học từ OCR vào Room.</string>
 </resources>

@@ -53,3 +53,15 @@ Google AI Studio tạo bộ tính giờ, tùy chọn bật/tắt theo ngày ho�
 ![Màn hình báo thức](docs/images/alarm-settings.png)
 
 ![Xem trước màn chuông](docs/images/ringing-preview.png)
+
+## Giai đoạn 5 — Nhập ảnh thời khóa biểu
+
+Google AI Studio triển khai chọn ảnh, đọc chữ và tọa độ bằng ML Kit trên thiết bị, bộ phân tích lưới và màn chỉnh bản nháp. Bản nháp cần được xác nhận trước khi lưu vào Room. Có thể cấu hình bảng tiết, vùng lưới và quy tắc tuần.
+
+Đã chạy `assembleDebug testDebugUnitTest` thành công với 24 kiểm thử, 0 lỗi. Mẫu lưới và bảng giờ hiện là cấu hình minh họa, chưa được đối chiếu với ảnh thời khóa biểu thật của trường.
+
+Trên máy ảo, đã cấp quyền báo thức và thông báo, đặt một chuông thử, khóa màn hình và xác nhận giao diện reo xuất hiện. Nút báo lại đã đăng ký chuông mới với Android.
+
+![Chuông thực tế trên máy ảo](docs/images/alarm-real-trigger.png)
+
+Các yêu cầu đã gửi bằng tiếng Việt được lưu tại [prompt AI Studio](docs/ai-studio-prompts.md).
