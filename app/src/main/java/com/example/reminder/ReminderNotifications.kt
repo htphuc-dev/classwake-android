@@ -101,6 +101,18 @@ object ReminderNotifications {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOnlyAlertOnce(true)
 
+        decision.repeatRange?.let { range ->
+            val repeatIntent = Intent(context, RepeatTimetableReceiver::class.java).apply {
+                action = RepeatTimetableReceiver.ACTION_REPEAT
+                putExtra(RepeatTimetableReceiver.EXTRA_START, range.start.toIsoString())
+                putExtra(RepeatTimetableReceiver.EXTRA_END, range.end.toIsoString())
+            }
+            val repeatPending = PendingIntent.getBroadcast(
+                context, 2201, repeatIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(0, context.getString(R.string.reminder_keep_next_week), repeatPending)
+        }
+
         val secondaryTarget = decision.secondaryTarget
         val secondaryDateIso = decision.secondaryDateIso
         if (secondaryTarget != null && secondaryDateIso != null) {

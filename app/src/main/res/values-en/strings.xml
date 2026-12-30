@@ -63,4 +63,5 @@
     <string name="schedule_week_title">Weekly timetable</string>
     <string name="import_permission_title">Allow alarms</string>
     <string name="import_permission_desc">Your timetable is saved. Allow notifications and exact alarms to receive reminders and alarms on time.</string>
+    <string name="reminder_keep_next_week">Keep for next week</string>
 </resources>

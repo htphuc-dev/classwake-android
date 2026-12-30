@@ -440,4 +440,5 @@
     <string name="schedule_week_title">Lịch trong tuần</string>
     <string name="import_permission_title">Cho phép đặt báo thức</string>
     <string name="import_permission_desc">Lịch đã lưu. Hãy cho phép thông báo và báo thức chính xác để nhận lời nhắc và chuông đúng giờ.</string>
+    <string name="reminder_keep_next_week">Giữ nguyên cho tuần sau</string>
 </resources>

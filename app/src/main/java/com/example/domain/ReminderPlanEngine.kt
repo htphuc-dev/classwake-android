@@ -41,6 +41,7 @@ data class ReminderFireDecision(
     val secondaryDateIso: String? = null,
     val dedupKey: String = "",
     val skipReason: String? = null,
+    val repeatRange: TimetableRepeatRange? = null,
 )
 
 data class NextWeekOverview(
@@ -347,6 +348,7 @@ object ReminderPlanEngine {
                         body = "Bạn có muốn cập nhật thời khóa biểu để tiếp tục nhận báo thức không? Chạm để nhập lịch mới.",
                         primaryTarget = TARGET_IMPORT,
                         primaryDateIso = fireDate.plusDays(1).toIsoString(),
+                        repeatRange = TimetableRepeatRange.recent(classes, fireDate),
                         dedupKey = buildDedupKey(ReminderKind.WEEKLY, fireDate),
                     )
                 }
@@ -382,6 +384,10 @@ object ReminderPlanEngine {
                     dedupKey = buildDedupKey(ReminderKind.MERGED, fireDate),
                 )
             }
+        }.let { decision ->
+            if (effectiveKind == ReminderKind.WEEKLY || effectiveKind == ReminderKind.MERGED) {
+                decision.copy(repeatRange = TimetableRepeatRange.recent(classes, fireDate))
+            } else decision
         }
     }
 
