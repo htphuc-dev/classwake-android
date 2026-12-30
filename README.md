@@ -4,16 +4,21 @@
 
 ## Trạng thái
 
-Ứng dụng có bốn màn hình và lưu thời khóa biểu bằng Room. Có thể nhập môn học, cơ sở, học kỳ, ngày nghỉ và lịch học bù. Bộ tính buổi hỗ trợ quy tắc tuần và gợi ý giờ thức dậy.
+Ứng dụng Android lưu lịch bằng Room, gom buổi học và tính báo thức theo thời gian chuẩn bị, di chuyển và dự phòng. Có báo thức hệ thống, báo lại, thử thách, ngày nghỉ và học bù. Nhập ảnh bằng ML Kit có bước sửa và xác nhận bản nháp. Nhắc tối và nhắc kiểm tra tuần mới có thể đổi giờ hoặc tắt.
 
-Đã bổ sung báo thức hệ thống và nhập ảnh bằng ML Kit với bước xác nhận bản nháp. Mẫu lưới cần đối chiếu thêm với ảnh thật của trường. Nhắc lịch đang được triển khai. Ảnh bên dưới thuộc bản khung ban đầu.
-## Ảnh màn hình
+Bộ phân tích ảnh đang dùng cấu hình minh họa. Cần đối chiếu với ảnh thật của trường trước khi xem cấu hình mặc định là đã xác nhận. Nhắc lịch chạy qua WorkManager và có thể trễ theo giới hạn của Android.
 
-| Trang chủ | Lịch học |
+## Ảnh chạy thử
+
+| Nhập ảnh mẫu | Thông báo nhắc tối |
 |---|---|
-| ![Trang chủ](docs/images/home.png) | ![Lịch học](docs/images/schedule.png) |
-| Báo thức | Cài đặt |
-| ![Báo thức](docs/images/alarms.png) | ![Cài đặt](docs/images/settings.png) |
+| ![Bản nháp OCR](docs/images/ocr-draft.png) | ![Nhắc tối](docs/images/reminder-delivered.png) |
+
+| Tổng quan tuần sau | Chuông thực tế |
+|---|---|
+| ![Tổng quan tuần](docs/images/next-week.png) | ![Chuông thực tế](docs/images/alarm-real-trigger.png) |
+
+Ảnh dùng dữ liệu minh họa trên máy ảo.
 
 ## Chạy dự án
 
@@ -43,7 +48,8 @@ Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel và StateFlow
 - [Nguyên lý hoạt động](docs/system-behavior.md)
 - [Kế hoạch](docs/implementation-plan.md)
 - [Kiểm thử](docs/testing-plan.md)
-- [Prompt AI Studio](docs/ai-prompt.md)
+- [Prompt AI Studio đã gửi](docs/ai-studio-prompts.md)
+- [Hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md)
 - [Prompt khởi tạo](docs/scaffold-prompt.md)
 - [Nhật ký](nhatky.md)
 

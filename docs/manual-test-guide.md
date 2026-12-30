@@ -11,7 +11,7 @@
 
 ## Báo thức và nhắc lịch
 
-Các bước kiểm thử báo thức thật và thông báo sẽ được bổ sung sau khi triển khai. Kiểm tra trên điện thoại thật khi có thể vì máy ảo có thể không phản ánh đầy đủ giới hạn chạy nền và âm thanh.
+Kiểm tra trên điện thoại thật khi có thể vì máy ảo có thể không phản ánh đầy đủ giới hạn chạy nền và âm thanh.
 
 ## Báo thức hệ thống
 
@@ -28,3 +28,12 @@ Các bước kiểm thử báo thức thật và thông báo sẽ được bổ 
 3. Kiểm tra cấu hình vùng lưới, bảng tiết và tuần chẵn/lẻ. Bảng mặc định là minh họa.
 4. Sửa môn, thứ, giờ, phòng và cơ sở trong bản nháp. Kiểm tra cảnh báo trùng lịch.
 5. Xác nhận lưu, mở lại lịch và kiểm tra giờ báo thức. Thử ảnh không rõ và đường nhập tay.
+
+## Nhắc lịch
+
+1. Vào Cài đặt, bật nhắc tối và nhắc Chủ nhật, cấp quyền thông báo. Kiểm tra giờ mặc định 21:00 và 20:00.
+2. Thêm lịch ngày mai, chỉnh giờ nhắc tối đến vài phút sau. Chờ thông báo, có thể trễ do Android tiết kiệm pin.
+3. Mở thông báo để kiểm tra lịch ngày mai. Thử chỉnh đồ cần mang theo môn và xem trước nội dung.
+4. Đổi giờ nhắc Chủ nhật và mở Tổng quan tuần sau. Kiểm tra đường sửa lịch, ngày nghỉ và học bù.
+5. Đặt hai nhắc trùng giờ Chủ nhật để kiểm tra thông báo gộp và nút xem ngày mai. Tắt quyền thông báo để kiểm tra trạng thái.
+6. Sau khi thử, trả giờ nhắc về 21:00 và 20:00 hoặc tắt nhắc thử.

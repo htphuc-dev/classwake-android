@@ -30,3 +30,9 @@ Hãy triển khai nhắc lịch cho ClassWake Android hiện tại, toàn bộ g
 3. Dùng cơ chế Android phù hợp cho nhắc không cần chính xác tuyệt đối, giải thích có thể trễ do tiết kiệm pin. Xin quyền thông báo khi cần, hiển thị trạng thái nếu bị từ chối. Tạo kênh thông báo, tránh gửi trùng, hủy/cập nhật lịch khi đổi cấu hình, khi tắt nhắc hoặc khi lịch thay đổi. Khôi phục sau khởi động và đổi múi giờ khi hệ thống cho phép.
 4. Bổ sung kiểm thử quy tắc ngày mai, Chủ nhật, trùng giờ, không có lịch, tắt nhắc, quyền bị từ chối và điều hướng. Chạy build/test và sửa lỗi. Ghi kết quả thực tế, giới hạn và các file thay đổi. Thực hiện trực tiếp trong dự án hiện tại, giữ package com.classwake.app.
 
+
+## Rà soát và sửa lỗi
+
+Hãy rà soát chức năng toàn bộ ClassWake theo yêu cầu đã triển khai, đặc biệt luồng lưu lịch, nghỉ và học bù, báo thức, nhập ảnh và nhắc tối/Chủ nhật. Chạy các kiểm thử hiện có nếu môi trường cho phép. Chỉ báo cáo bằng tiếng Việt các lỗi chức năng, kết quả kiểm thử thực tế và giới hạn còn lại, chưa sửa hay thay đổi tệp ở bước này. Nêu rõ cách tái hiện từng lỗi phát hiện được.
+
+Hãy sửa hai lỗi chức năng vừa báo cáo trong chính dự án. Một, khi lưu danh sách đồ cần mang rỗng thì xóa bản ghi danh sách tương ứng để bộ đếm chính xác. Hai, khi xử lý nhắc MERGED phải kiểm tra lại giờ nhắc tối và Chủ nhật vẫn trùng nhau, xử lý an toàn nếu cấu hình vừa thay đổi. Thêm kiểm thử hồi quy cho hai lỗi, chạy kiểm thử nếu có thể. Giữ nguyên các tính năng khác, đặc biệt OCR và báo thức. Báo cáo bằng tiếng Việt những gì đã sửa và kết quả thực tế.

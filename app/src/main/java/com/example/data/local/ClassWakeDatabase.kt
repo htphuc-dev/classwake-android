@@ -22,8 +22,10 @@ import kotlinx.coroutines.launch
         AlarmOverrideEntity::class,
         AlarmSuppressionEntity::class,
         ScheduledAlarmEntity::class,
+        ReminderConfigEntity::class,
+        SubjectChecklistEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class ClassWakeDatabase : RoomDatabase() {
@@ -36,6 +38,8 @@ abstract class ClassWakeDatabase : RoomDatabase() {
     abstract fun alarmOverrideDao(): AlarmOverrideDao
     abstract fun alarmSuppressionDao(): AlarmSuppressionDao
     abstract fun scheduledAlarmDao(): ScheduledAlarmDao
+    abstract fun reminderConfigDao(): ReminderConfigDao
+    abstract fun subjectChecklistDao(): SubjectChecklistDao
 
     companion object {
         @Volatile
@@ -99,6 +103,35 @@ abstract class ClassWakeDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS reminder_config (
+                        id INTEGER NOT NULL PRIMARY KEY,
+                        eveningEnabled INTEGER NOT NULL,
+                        eveningTime TEXT NOT NULL,
+                        weeklyEnabled INTEGER NOT NULL,
+                        weeklyTime TEXT NOT NULL,
+                        lastEveningSentDateIso TEXT,
+                        lastWeeklySentDateIso TEXT,
+                        lastMergedSentDateIso TEXT
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS subject_checklists (
+                        subjectKey TEXT NOT NULL PRIMARY KEY,
+                        subjectDisplayName TEXT NOT NULL,
+                        itemsNewline TEXT NOT NULL,
+                        updatedAtMillis INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         fun getInstance(context: Context): ClassWakeDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -112,7 +145,7 @@ abstract class ClassWakeDatabase : RoomDatabase() {
                 ClassWakeDatabase::class.java,
                 "classwake_local.db",
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -162,6 +195,9 @@ abstract class ClassWakeDatabase : RoomDatabase() {
             }
             if (database.wakeProfileDao().get() == null) {
                 database.wakeProfileDao().upsert(WakeProfileEntity())
+            }
+            if (database.reminderConfigDao().get() == null) {
+                database.reminderConfigDao().upsert(ReminderConfigEntity())
             }
         }
     }

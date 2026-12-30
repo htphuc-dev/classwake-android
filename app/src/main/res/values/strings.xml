@@ -52,7 +52,7 @@
     <string name="week_label_format">Tuần %1$d • %2$s</string>
 
     <!-- Home screen -->
-    <string name="home_greeting">Chào buổi sáng</string>
+    <string name="home_greeting">Xin chào</string>
     <string name="home_subtitle">Lịch học cục bộ &amp; báo thức thông minh</string>
     <string name="home_wake_label">Giờ thức dậy tiếp theo</string>
     <string name="home_wake_placeholder">--:--</string>
@@ -209,8 +209,8 @@
     <string name="settings_section_roadmap">Lộ trình phát triển</string>
     <string name="settings_roadmap_ocr_title">Nhận diện lịch học bằng OCR</string>
     <string name="settings_roadmap_ocr_desc">Đã hỗ trợ quét trên thiết bị trong mục Lịch học (chưa xác nhận mẫu trường)</string>
-    <string name="settings_roadmap_holiday_title">Nhắc lịch &amp; đồng bộ nâng cao</string>
-    <string name="settings_roadmap_holiday_desc">Hiện quản lý nghỉ lễ cục bộ thủ công</string>
+    <string name="settings_roadmap_holiday_title">Đồng bộ lịch nghỉ từ trường</string>
+    <string name="settings_roadmap_holiday_desc">Hiện quản lý nghỉ lễ cục bộ thủ công; nhắc lịch tự động đã hoạt động</string>
 
     <string name="settings_section_about">Thông tin ứng dụng</string>
     <string name="settings_about_version">Phiên bản 1.2 (Báo thức AlarmManager thật)</string>
@@ -375,4 +375,46 @@
     <string name="ocr_period_badge">Tiết %1$d–%2$d</string>
     <string name="ocr_period_single_badge">Tiết %1$d</string>
     <string name="ocr_saved_message">Đã xác nhận &amp; lưu %1$d môn học từ OCR vào Room.</string>
+
+    <!-- Reminders & Checklists -->
+    <string name="notif_channel_reminders_name">Nhắc lịch học</string>
+    <string name="notif_channel_reminders_desc">Nhắc tối chuẩn bị đồ học và nhắc kiểm tra tuần mới (không cần chính xác tuyệt đối, có thể trễ do tiết kiệm pin)</string>
+    <string name="reminder_action_view_tomorrow">Xem ngày mai</string>
+
+    <string name="settings_section_reminders">Nhắc lịch tự động</string>
+    <string name="reminder_battery_note">Dùng WorkManager tiết kiệm pin (không cần quyền báo thức chính xác) — thông báo có thể trễ vài phút khi thiết bị bật chế độ tiết kiệm pin.</string>
+    <string name="reminder_perm_denied">Quyền thông báo đang bị từ chối — không thể gửi nhắc lịch. Vui lòng cấp quyền để bật nhắc.</string>
+    <string name="reminder_perm_open_settings">Mở cài đặt thông báo</string>
+    <string name="reminder_evening_title">Nhắc tối chuẩn bị đồ</string>
+    <string name="reminder_evening_desc">Gửi lúc %1$s nếu ngày mai có buổi học (môn, phòng, giờ học, giờ dậy &amp; đồ cần mang).</string>
+    <string name="reminder_weekly_title">Nhắc kiểm tra tuần mới (Chủ nhật)</string>
+    <string name="reminder_weekly_desc">Gửi lúc %1$s mỗi Chủ nhật để rà soát lịch, ngày nghỉ và học bù.</string>
+    <string name="reminder_collision_note">Đang trùng giờ vào Chủ nhật — hệ thống sẽ gộp thành 1 thông báo mở tổng quan tuần sau kèm nút xem ngày mai.</string>
+    <string name="reminder_change_time">Đổi giờ</string>
+    <string name="reminder_preview_evening">Xem thử nhắc tối</string>
+    <string name="reminder_open_next_week">Tổng quan tuần sau</string>
+    <string name="reminder_checklist_title">Đồ cần mang theo môn</string>
+    <string name="reminder_checklist_desc">Chỉnh danh sách đồ dùng cho từng môn học, tự hiển thị trong thông báo nhắc tối.</string>
+    <string name="reminder_checklist_manage">Chỉnh danh sách (%1$d môn)</string>
+    <string name="reminder_checklist_empty">Chưa có danh sách đồ cho môn nào.</string>
+    <string name="reminder_checklist_subject_label">Tên môn học *</string>
+    <string name="reminder_checklist_items_label">Danh sách đồ cần mang (mỗi món 1 dòng)</string>
+    <string name="reminder_checklist_items_hint">Thẻ sinh viên\nLaptop &amp; sạc\nVở ghi chép</string>
+    <string name="reminder_time_dialog_evening">Đổi giờ nhắc tối</string>
+    <string name="reminder_time_dialog_weekly">Đổi giờ nhắc Chủ nhật</string>
+    <string name="reminder_time_field">Giờ nhắc (HH:mm)</string>
+    <string name="reminder_preview_title">Xem trước thông báo nhắc tối</string>
+    <string name="reminder_next_scheduled">Đang lên lịch nhắc tiếp theo: %1$s</string>
+    <string name="reminder_none_scheduled">Chưa có nhắc lịch nào đang chờ (đang tắt, thiếu quyền hoặc chưa có buổi học sắp tới).</string>
+
+    <!-- Next-week overview screen -->
+    <string name="next_week_title">Tổng quan tuần sau</string>
+    <string name="next_week_summary_stats">%1$d tiết • %2$d ca • %3$d ngày có lịch</string>
+    <string name="next_week_edit_classes">Sửa lịch học</string>
+    <string name="next_week_edit_events">Nghỉ lễ &amp; Học bù</string>
+    <string name="next_week_holidays_title">Ngày nghỉ lễ trong tuần</string>
+    <string name="next_week_makeups_title">Học bù trong tuần</string>
+    <string name="next_week_days_title">Chi tiết từng ngày</string>
+    <string name="next_week_free_day">Không có lịch học</string>
+    <string name="next_week_overlap_banner">Phát hiện %1$d cảnh báo trùng giờ trong tuần sau.</string>
 </resources>

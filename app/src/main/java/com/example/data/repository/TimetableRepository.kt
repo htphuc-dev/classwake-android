@@ -11,10 +11,14 @@ import com.example.data.local.HolidayDao
 import com.example.data.local.HolidayEntity
 import com.example.data.local.MakeupClassDao
 import com.example.data.local.MakeupClassEntity
+import com.example.data.local.ReminderConfigDao
+import com.example.data.local.ReminderConfigEntity
 import com.example.data.local.ScheduledAlarmDao
 import com.example.data.local.ScheduledAlarmEntity
 import com.example.data.local.SemesterConfigDao
 import com.example.data.local.SemesterConfigEntity
+import com.example.data.local.SubjectChecklistDao
+import com.example.data.local.SubjectChecklistEntity
 import com.example.data.local.TimetableClassDao
 import com.example.data.local.TimetableClassEntity
 import com.example.data.local.WakeProfileDao
@@ -33,6 +37,8 @@ class TimetableRepository(
     private val alarmOverrideDao: AlarmOverrideDao,
     private val alarmSuppressionDao: AlarmSuppressionDao,
     private val scheduledAlarmDao: ScheduledAlarmDao,
+    private val reminderConfigDao: ReminderConfigDao,
+    private val subjectChecklistDao: SubjectChecklistDao,
 ) {
     val campuses: Flow<List<CampusEntity>> = campusDao.observeAll()
     val classes: Flow<List<TimetableClassEntity>> = timetableClassDao.observeAll()
@@ -50,6 +56,12 @@ class TimetableRepository(
         it ?: WakeProfileEntity()
     }
 
+    val reminderConfig: Flow<ReminderConfigEntity> = reminderConfigDao.observe().map {
+        it ?: ReminderConfigEntity()
+    }
+
+    val subjectChecklists: Flow<List<SubjectChecklistEntity>> = subjectChecklistDao.observeAll()
+
     suspend fun getCampusesSnapshot(): List<CampusEntity> = campusDao.getAll()
     suspend fun getSemesterSnapshot(): SemesterConfigEntity =
         semesterConfigDao.get() ?: ClassWakeDatabase.defaultSemesterConfig()
@@ -62,6 +74,10 @@ class TimetableRepository(
     suspend fun getSuppressionsSnapshot(): List<AlarmSuppressionEntity> = alarmSuppressionDao.getAll()
     suspend fun getScheduledAlarmsSnapshot(): List<ScheduledAlarmEntity> = scheduledAlarmDao.getAll()
     suspend fun getSnoozesSnapshot(): List<ScheduledAlarmEntity> = scheduledAlarmDao.getAllSnoozes()
+    suspend fun getReminderConfigSnapshot(): ReminderConfigEntity =
+        reminderConfigDao.get() ?: ReminderConfigEntity()
+    suspend fun getSubjectChecklistsSnapshot(): List<SubjectChecklistEntity> =
+        subjectChecklistDao.getAll()
 
     suspend fun ensureDefaultsSeeded() {
         if (campusDao.getAll().isEmpty()) {
@@ -73,6 +89,9 @@ class TimetableRepository(
         }
         if (wakeProfileDao.get() == null) {
             wakeProfileDao.upsert(WakeProfileEntity())
+        }
+        if (reminderConfigDao.get() == null) {
+            reminderConfigDao.upsert(ReminderConfigEntity())
         }
     }
 
@@ -144,6 +163,16 @@ class TimetableRepository(
     suspend fun upsertScheduledAlarm(item: ScheduledAlarmEntity) = scheduledAlarmDao.upsert(item)
     suspend fun deleteScheduledAlarm(alarmKey: String) = scheduledAlarmDao.deleteByKey(alarmKey)
     suspend fun clearScheduledAlarms() = scheduledAlarmDao.deleteAll()
+
+    // Reminder config & subject checklists
+    suspend fun saveReminderConfig(config: ReminderConfigEntity) =
+        reminderConfigDao.upsert(config.copy(id = 1))
+
+    suspend fun saveSubjectChecklist(entity: SubjectChecklistEntity) =
+        subjectChecklistDao.upsert(entity)
+
+    suspend fun deleteSubjectChecklist(subjectKey: String) =
+        subjectChecklistDao.deleteByKey(subjectKey)
 
     suspend fun clearTimetableRecords() {
         timetableClassDao.deleteAll()

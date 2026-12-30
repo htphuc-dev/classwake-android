@@ -178,3 +178,30 @@ interface ScheduledAlarmDao {
     @Query("DELETE FROM scheduled_alarms")
     suspend fun deleteAll()
 }
+
+@Dao
+interface ReminderConfigDao {
+    @Query("SELECT * FROM reminder_config WHERE id = 1")
+    fun observe(): Flow<ReminderConfigEntity?>
+
+    @Query("SELECT * FROM reminder_config WHERE id = 1")
+    suspend fun get(): ReminderConfigEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(config: ReminderConfigEntity)
+}
+
+@Dao
+interface SubjectChecklistDao {
+    @Query("SELECT * FROM subject_checklists ORDER BY subjectDisplayName ASC")
+    fun observeAll(): Flow<List<SubjectChecklistEntity>>
+
+    @Query("SELECT * FROM subject_checklists ORDER BY subjectDisplayName ASC")
+    suspend fun getAll(): List<SubjectChecklistEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: SubjectChecklistEntity)
+
+    @Query("DELETE FROM subject_checklists WHERE subjectKey = :subjectKey")
+    suspend fun deleteByKey(subjectKey: String)
+}

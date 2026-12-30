@@ -65,3 +65,15 @@ Trên máy ảo, đã cấp quyền báo thức và thông báo, đặt một ch
 ![Chuông thực tế trên máy ảo](docs/images/alarm-real-trigger.png)
 
 Các yêu cầu đã gửi bằng tiếng Việt được lưu tại [prompt AI Studio](docs/ai-studio-prompts.md).
+
+## Giai đoạn 6 — Nhắc lịch và kiểm tra trên máy ảo
+
+Đã tích hợp nhắc tối, nhắc Chủ nhật, danh sách đồ theo môn và tổng quan tuần sau. Thông báo sử dụng WorkManager và có thể đến muộn khi Android hạn chế chạy nền.
+
+Bản dựng và 36 kiểm thử đạt. Trên máy ảo API 37, đã đặt nhắc thử lúc 14:16, nhận thông báo và chạm để mở đúng lịch ngày mai. Ảnh mẫu được ML Kit đọc thành hai môn sau khi sửa lỗi ghép dòng phòng và tuần. Mẫu trường thật chưa được cung cấp để đối chiếu.
+
+![Bản nháp OCR](docs/images/ocr-draft.png)
+
+![Thông báo nhắc tối](docs/images/reminder-delivered.png)
+
+![Tổng quan tuần sau](docs/images/next-week.png)

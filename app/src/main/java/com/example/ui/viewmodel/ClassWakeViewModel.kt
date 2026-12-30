@@ -11,15 +11,22 @@ import com.example.data.local.CampusEntity
 import com.example.data.local.ClassWakeDatabase
 import com.example.data.local.HolidayEntity
 import com.example.data.local.MakeupClassEntity
+import com.example.data.local.ReminderConfigEntity
 import com.example.data.local.ScheduledAlarmEntity
 import com.example.data.local.SemesterConfigEntity
+import com.example.data.local.SubjectChecklistEntity
 import com.example.data.local.TimetableClassEntity
 import com.example.data.local.WakeProfileEntity
 import com.example.data.repository.TimetableRepository
 import com.example.data.util.SimpleDate
 import com.example.domain.AlarmPlanEngine
 import com.example.domain.DayScheduleResult
+import com.example.domain.NextWeekOverview
 import com.example.domain.PlannedAlarm
+import com.example.domain.PlannedReminderRun
+import com.example.domain.ReminderFireDecision
+import com.example.domain.ReminderKind
+import com.example.domain.ReminderPlanEngine
 import com.example.domain.SessionGroup
 import com.example.domain.SuppressionScope
 import com.example.domain.TimetableEngine
@@ -34,6 +41,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class ReminderNavRequest(
+    val target: String,
+    val dateIso: String?,
+)
+
 data class LocalUiControls(
     val today: SimpleDate = SimpleDate.today(),
     val selectedDate: SimpleDate = SimpleDate.today(),
@@ -42,6 +54,7 @@ data class LocalUiControls(
     val showConsentDialog: Boolean = false,
     val hasExactAlarmPermission: Boolean = true,
     val hasNotificationPermission: Boolean = true,
+    val pendingReminderNav: ReminderNavRequest? = null,
 )
 
 private data class RepoSnapshot(
@@ -54,6 +67,8 @@ private data class RepoSnapshot(
     val overrides: List<AlarmOverrideEntity>,
     val suppressions: List<AlarmSuppressionEntity>,
     val scheduledAlarms: List<ScheduledAlarmEntity>,
+    val reminderConfig: ReminderConfigEntity,
+    val subjectChecklists: List<SubjectChecklistEntity>,
 )
 
 data class ClassWakeUiState(
@@ -70,7 +85,11 @@ data class ClassWakeUiState(
     val alarmOverrides: List<AlarmOverrideEntity> = emptyList(),
     val alarmSuppressions: List<AlarmSuppressionEntity> = emptyList(),
     val scheduledAlarms: List<ScheduledAlarmEntity> = emptyList(),
+    val reminderConfig: ReminderConfigEntity = ReminderConfigEntity(),
+    val subjectChecklists: List<SubjectChecklistEntity> = emptyList(),
     val plannedAlarms: List<PlannedAlarm> = emptyList(),
+    val plannedReminders: List<PlannedReminderRun> = emptyList(),
+    val nextWeekOverview: NextWeekOverview? = null,
     val daySchedule: DayScheduleResult? = null,
     val weekDaySchedules: List<DayScheduleResult> = emptyList(),
     val upcomingDays: List<DayScheduleResult> = emptyList(),
@@ -79,6 +98,7 @@ data class ClassWakeUiState(
     val showConsentDialog: Boolean = false,
     val skippedPastCount: Int = 0,
     val statusMessage: String? = null,
+    val pendingReminderNav: ReminderNavRequest? = null,
 ) {
     val themeMode: ThemeMode
         get() = ThemeMode.fromName(wakeProfile.themeMode)
@@ -104,6 +124,7 @@ class ClassWakeViewModel(
     private val alarmScheduler: AlarmScheduler,
     private val checkExactAlarmPermission: () -> Boolean,
     private val checkNotificationPermission: () -> Boolean,
+    private val syncRemindersAction: suspend () -> Int = { 0 },
 ) : ViewModel() {
 
     private val localControls = MutableStateFlow(
@@ -123,6 +144,8 @@ class ClassWakeViewModel(
         repository.alarmOverrides,
         repository.alarmSuppressions,
         repository.scheduledAlarms,
+        repository.reminderConfig,
+        repository.subjectChecklists,
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         RepoSnapshot(
@@ -135,6 +158,8 @@ class ClassWakeViewModel(
             overrides = args[6] as List<AlarmOverrideEntity>,
             suppressions = args[7] as List<AlarmSuppressionEntity>,
             scheduledAlarms = args[8] as List<ScheduledAlarmEntity>,
+            reminderConfig = args[9] as ReminderConfigEntity,
+            subjectChecklists = args[10] as List<SubjectChecklistEntity>,
         )
     }
 
@@ -176,10 +201,11 @@ class ClassWakeViewModel(
             wakeProfile = snapshot.wakeProfile,
         )
 
+        val nowMillis = System.currentTimeMillis()
         val plan = AlarmPlanEngine.buildSyncPlan(
             fromDate = controls.today,
             horizonDays = AlarmPlanEngine.DEFAULT_SYNC_HORIZON_DAYS,
-            nowEpochMillis = System.currentTimeMillis(),
+            nowEpochMillis = nowMillis,
             semester = snapshot.semester,
             campuses = snapshot.campuses,
             classes = snapshot.classes,
@@ -190,6 +216,29 @@ class ClassWakeViewModel(
             suppressions = snapshot.suppressions,
             existingSnoozes = snapshot.scheduledAlarms.filter { it.isSnooze },
             hasExactAlarmPermission = controls.hasExactAlarmPermission,
+        )
+
+        val plannedReminders = ReminderPlanEngine.planNextReminders(
+            today = controls.today,
+            nowEpochMillis = nowMillis,
+            config = snapshot.reminderConfig,
+            hasNotificationPermission = controls.hasNotificationPermission,
+            semester = snapshot.semester,
+            campuses = snapshot.campuses,
+            classes = snapshot.classes,
+            holidays = snapshot.holidays,
+            makeups = snapshot.makeups,
+            wakeProfile = snapshot.wakeProfile,
+        )
+
+        val nextWeekOverview = ReminderPlanEngine.buildNextWeekOverview(
+            fromDate = controls.today,
+            semester = snapshot.semester,
+            campuses = snapshot.campuses,
+            classes = snapshot.classes,
+            holidays = snapshot.holidays,
+            makeups = snapshot.makeups,
+            wakeProfile = snapshot.wakeProfile,
         )
 
         ClassWakeUiState(
@@ -206,7 +255,11 @@ class ClassWakeViewModel(
             alarmOverrides = snapshot.overrides,
             alarmSuppressions = snapshot.suppressions,
             scheduledAlarms = snapshot.scheduledAlarms,
+            reminderConfig = snapshot.reminderConfig,
+            subjectChecklists = snapshot.subjectChecklists,
             plannedAlarms = plan.plannedAlarms,
+            plannedReminders = plannedReminders,
+            nextWeekOverview = nextWeekOverview,
             daySchedule = daySchedule,
             weekDaySchedules = weekDaySchedules,
             upcomingDays = upcomingDays,
@@ -215,6 +268,7 @@ class ClassWakeViewModel(
             showConsentDialog = controls.showConsentDialog,
             skippedPastCount = plan.skippedPastCount,
             statusMessage = controls.message,
+            pendingReminderNav = controls.pendingReminderNav,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -257,6 +311,18 @@ class ClassWakeViewModel(
         localControls.update { it.copy(message = text) }
     }
 
+    fun handleReminderIntent(target: String?, dateIso: String?) {
+        if (target == ReminderPlanEngine.TARGET_TOMORROW || target == ReminderPlanEngine.TARGET_NEXT_WEEK) {
+            localControls.update {
+                it.copy(pendingReminderNav = ReminderNavRequest(target = target, dateIso = dateIso))
+            }
+        }
+    }
+
+    fun consumeReminderNav() {
+        localControls.update { it.copy(pendingReminderNav = null) }
+    }
+
     fun refreshPermissionsAndSync(silent: Boolean = false) {
         val exact = checkExactAlarmPermission()
         val notif = checkNotificationPermission()
@@ -268,6 +334,7 @@ class ClassWakeViewModel(
         }
         viewModelScope.launch {
             val report = alarmScheduler.syncAlarms()
+            syncRemindersAction()
             if (!silent) {
                 reportSyncFeedback(baseMessage = null, report = report)
             }
@@ -293,6 +360,95 @@ class ClassWakeViewModel(
         if (parts.isNotEmpty()) {
             postMessage(parts.joinToString(" "))
         }
+        viewModelScope.launch { syncRemindersAction() }
+    }
+
+    // Reminders & subject packing checklists
+    fun setEveningReminderEnabled(enabled: Boolean) {
+        val current = uiState.value.reminderConfig
+        viewModelScope.launch {
+            repository.saveReminderConfig(current.copy(eveningEnabled = enabled))
+            syncRemindersAction()
+            postMessage(
+                if (enabled) "Đã bật nhắc tối (${current.eveningTime})."
+                else "Đã tắt nhắc tối và hủy lịch nhắc liên quan.",
+            )
+        }
+    }
+
+    fun setEveningReminderTime(time: String) {
+        val current = uiState.value.reminderConfig
+        viewModelScope.launch {
+            repository.saveReminderConfig(
+                current.copy(eveningTime = time, lastEveningSentDateIso = null, lastMergedSentDateIso = null),
+            )
+            syncRemindersAction()
+            postMessage("Đã đổi giờ nhắc tối sang $time.")
+        }
+    }
+
+    fun setWeeklyReminderEnabled(enabled: Boolean) {
+        val current = uiState.value.reminderConfig
+        viewModelScope.launch {
+            repository.saveReminderConfig(current.copy(weeklyEnabled = enabled))
+            syncRemindersAction()
+            postMessage(
+                if (enabled) "Đã bật nhắc kiểm tra tuần mới (${current.weeklyTime} Chủ nhật)."
+                else "Đã tắt nhắc tuần mới và hủy lịch nhắc liên quan.",
+            )
+        }
+    }
+
+    fun setWeeklyReminderTime(time: String) {
+        val current = uiState.value.reminderConfig
+        viewModelScope.launch {
+            repository.saveReminderConfig(
+                current.copy(weeklyTime = time, lastWeeklySentDateIso = null, lastMergedSentDateIso = null),
+            )
+            syncRemindersAction()
+            postMessage("Đã đổi giờ nhắc Chủ nhật sang $time.")
+        }
+    }
+
+    fun saveSubjectChecklist(subjectName: String, itemsNewline: String) {
+        val key = ReminderPlanEngine.normalizeSubjectKey(subjectName)
+        if (key.isEmpty()) return
+        val cleanedItems = itemsNewline.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        viewModelScope.launch {
+            repository.saveSubjectChecklist(
+                SubjectChecklistEntity(
+                    subjectKey = key,
+                    subjectDisplayName = subjectName.trim(),
+                    itemsNewline = cleanedItems,
+                ),
+            )
+            postMessage("Đã lưu danh sách đồ cần mang cho \"$subjectName\".")
+        }
+    }
+
+    fun deleteSubjectChecklist(subjectKey: String) {
+        viewModelScope.launch {
+            repository.deleteSubjectChecklist(subjectKey)
+            postMessage("Đã xóa danh sách đồ cần mang.")
+        }
+    }
+
+    fun buildEveningPreview(): ReminderFireDecision {
+        val state = uiState.value
+        return ReminderPlanEngine.evaluateAtFireTime(
+            fireDate = state.today,
+            requestedKind = ReminderKind.EVENING,
+            config = state.reminderConfig.copy(eveningEnabled = true, lastEveningSentDateIso = null, lastMergedSentDateIso = null),
+            hasNotificationPermission = true,
+            semester = state.semesterConfig,
+            campuses = state.campuses,
+            classes = state.classes,
+            holidays = state.holidays,
+            makeups = state.makeupClasses,
+            wakeProfile = state.wakeProfile,
+            alarmOverrides = state.alarmOverrides,
+            checklists = state.subjectChecklists,
+        )
     }
 
     // Theme, auto-alarm & local wake profile
@@ -571,6 +727,7 @@ class ClassWakeViewModel(
         viewModelScope.launch {
             repository.clearTimetableRecords()
             alarmScheduler.cancelAllAlarms()
+            syncRemindersAction()
             postMessage("Đã xóa toàn bộ môn học, nghỉ lễ, học bù và hủy mọi báo thức.")
         }
     }
@@ -581,6 +738,7 @@ class ClassWakeViewModel(
             alarmScheduler: AlarmScheduler,
             checkExactAlarmPermission: () -> Boolean,
             checkNotificationPermission: () -> Boolean,
+            syncRemindersAction: suspend () -> Int = { 0 },
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -589,6 +747,7 @@ class ClassWakeViewModel(
                     alarmScheduler = alarmScheduler,
                     checkExactAlarmPermission = checkExactAlarmPermission,
                     checkNotificationPermission = checkNotificationPermission,
+                    syncRemindersAction = syncRemindersAction,
                 ) as T
             }
         }

@@ -593,16 +593,19 @@ object OcrGridParser {
     }
 
     private fun looksLikeNewSubjectStart(nextText: String, existingClusterText: String): Boolean {
-        val existingHasTimeOrRoom = TIME_RANGE_REGEX.containsMatchIn(normalizeForMatch(existingClusterText)) ||
-            PERIOD_RANGE_REGEX.containsMatchIn(normalizeForMatch(existingClusterText))
-        val nextHasSubjectLikeText = nextText.length >= 6 &&
-            !nextText.trim().startsWith("P.", ignoreCase = true) &&
-            !nextText.trim().startsWith("Tiết", ignoreCase = true) &&
-            !nextText.trim().startsWith("Tiet", ignoreCase = true) &&
-            !TIME_RANGE_REGEX.matches(normalizeForMatch(nextText))
-        return existingHasTimeOrRoom && nextHasSubjectLikeText
+        val existingHasScheduleDetail = TIME_RANGE_REGEX.containsMatchIn(normalizeForMatch(existingClusterText)) ||
+            PERIOD_RANGE_REGEX.containsMatchIn(normalizeForMatch(existingClusterText)) ||
+            extractRoom(existingClusterText).isNotBlank()
+        val firstLine = nextText.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+        val normalized = normalizeForMatch(firstLine)
+        // OCR often returns room and week labels as separate blocks below the subject.
+        val metadataOnly = TIME_RANGE_REGEX.matches(normalized) ||
+            PERIOD_RANGE_REGEX.matches(normalized) ||
+            ROOM_REGEX.matches(normalized) ||
+            COMPACT_ROOM_ONLY_REGEX.matches(firstLine.uppercase(Locale.ROOT)) ||
+            normalized in setOf("tuan le", "tuan chan", "le", "chan", "odd", "even", "(l)", "(c)")
+        return existingHasScheduleDetail && firstLine.length >= 6 && !metadataOnly
     }
-
     private fun isNoiseOnly(raw: String): Boolean {
         val stripped = raw.replace(Regex("[^\\p{L}\\p{N}]"), "")
         return stripped.length < 2

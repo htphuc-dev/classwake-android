@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Backpack
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Preview
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsBrightness
@@ -64,11 +67,18 @@ import com.example.R
 import com.example.data.local.CampusEntity
 import com.example.data.local.SemesterConfigEntity
 import com.example.data.util.SimpleDate
+import com.example.domain.ReminderFireDecision
+import com.example.domain.ReminderKind
+import com.example.domain.ReminderPlanEngine
 import com.example.domain.TimetableEngine
 import com.example.ui.components.CampusEditorDialog
 import com.example.ui.components.ComingSoonPill
 import com.example.ui.components.ConfirmDeleteDialog
+import com.example.ui.components.ReminderPreviewDialog
+import com.example.ui.components.ReminderTimeDialog
 import com.example.ui.components.SemesterConfigDialog
+import com.example.ui.components.SubjectChecklistDialog
+import com.example.ui.components.WarningBanner
 import com.example.ui.model.ThemeMode
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.viewmodel.ClassWakeUiState
@@ -79,6 +89,16 @@ fun SettingsScreen(
     onSelectTheme: (ThemeMode) -> Unit,
     onToggleAutoAlarm: (Boolean) -> Unit,
     onToggleMathChallenge: (Boolean) -> Unit,
+    onToggleEveningReminder: (Boolean) -> Unit,
+    onChangeEveningTime: (String) -> Unit,
+    onToggleWeeklyReminder: (Boolean) -> Unit,
+    onChangeWeeklyTime: (String) -> Unit,
+    onSaveChecklist: (subjectName: String, itemsNewline: String) -> Unit,
+    onDeleteChecklist: (String) -> Unit,
+    onBuildEveningPreview: () -> ReminderFireDecision,
+    onOpenNextWeekOverview: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onSaveSemester: (SemesterConfigEntity) -> Unit,
     onSaveCampus: (CampusEntity) -> Unit,
     onDeleteCampus: (CampusEntity) -> Unit,
@@ -94,6 +114,23 @@ fun SettingsScreen(
     var editingCampus by remember { mutableStateOf<CampusEntity?>(null) }
     var deletingCampus by remember { mutableStateOf<CampusEntity?>(null) }
     var showClearAllDialog by remember { mutableStateOf(false) }
+    var showEveningTimeDialog by remember { mutableStateOf(false) }
+    var showWeeklyTimeDialog by remember { mutableStateOf(false) }
+    var showChecklistDialog by remember { mutableStateOf(false) }
+    var previewDecision by remember { mutableStateOf<ReminderFireDecision?>(null) }
+
+    val availableSubjects = remember(uiState.classes, uiState.makeupClasses, uiState.subjectChecklists) {
+        (uiState.classes.map { it.subject } +
+            uiState.makeupClasses.map { it.subject } +
+            uiState.subjectChecklists.map { it.subjectDisplayName })
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { ReminderPlanEngine.normalizeSubjectKey(it) }
+            .sorted()
+    }
+    val hasReminderCollision = remember(uiState.reminderConfig) {
+        ReminderPlanEngine.isSameTimeCollision(uiState.reminderConfig)
+    }
 
     val startDisplay = SimpleDate.parseIso(uiState.semesterConfig.startDateIso)?.toDisplayString()
         ?: uiState.semesterConfig.startDateIso
@@ -231,6 +268,294 @@ fun SettingsScreen(
                                 checked = uiState.wakeProfile.mathChallengeEnabled,
                                 onCheckedChange = onToggleMathChallenge,
                                 modifier = Modifier.testTag("settings_math_switch"),
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(title = stringResource(R.string.settings_section_reminders)) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    ) {
+                        if (!uiState.hasNotificationPermission) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                WarningBanner(
+                                    text = stringResource(R.string.reminder_perm_denied),
+                                    modifier = Modifier.testTag("reminder_perm_denied_banner"),
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilledTonalButton(
+                                        onClick = onRequestNotificationPermission,
+                                        shape = CircleShape,
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("reminder_grant_perm_button"),
+                                    ) {
+                                        Text(stringResource(R.string.action_grant_permission))
+                                    }
+                                    OutlinedButton(
+                                        onClick = onOpenNotificationSettings,
+                                        shape = CircleShape,
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("reminder_open_notif_settings_button"),
+                                    ) {
+                                        Text(stringResource(R.string.reminder_perm_open_settings))
+                                    }
+                                }
+                            }
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            )
+                        }
+
+                        // Evening reminder
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.NotificationsActive,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.reminder_evening_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.reminder_evening_desc,
+                                            uiState.reminderConfig.eveningTime,
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(
+                                    checked = uiState.reminderConfig.eveningEnabled,
+                                    onCheckedChange = onToggleEveningReminder,
+                                    modifier = Modifier.testTag("settings_evening_reminder_switch"),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                OutlinedButton(
+                                    onClick = { showEveningTimeDialog = true },
+                                    shape = CircleShape,
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("settings_evening_time_button"),
+                                ) {
+                                    Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "${stringResource(R.string.reminder_change_time)} (${uiState.reminderConfig.eveningTime})",
+                                        maxLines = 1,
+                                    )
+                                }
+                                TextButton(
+                                    onClick = { previewDecision = onBuildEveningPreview() },
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("settings_evening_preview_button"),
+                                ) {
+                                    Icon(Icons.Outlined.Preview, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(stringResource(R.string.reminder_preview_evening), maxLines = 1)
+                                }
+                            }
+                        }
+
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+
+                        // Sunday weekly-check reminder
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarMonth,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.reminder_weekly_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.reminder_weekly_desc,
+                                            uiState.reminderConfig.weeklyTime,
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(
+                                    checked = uiState.reminderConfig.weeklyEnabled,
+                                    onCheckedChange = onToggleWeeklyReminder,
+                                    modifier = Modifier.testTag("settings_weekly_reminder_switch"),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                OutlinedButton(
+                                    onClick = { showWeeklyTimeDialog = true },
+                                    shape = CircleShape,
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("settings_weekly_time_button"),
+                                ) {
+                                    Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "${stringResource(R.string.reminder_change_time)} (${uiState.reminderConfig.weeklyTime})",
+                                        maxLines = 1,
+                                    )
+                                }
+                                FilledTonalButton(
+                                    onClick = onOpenNextWeekOverview,
+                                    shape = CircleShape,
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("settings_open_next_week_button"),
+                                ) {
+                                    Text(stringResource(R.string.reminder_open_next_week), maxLines = 1)
+                                }
+                            }
+                        }
+
+                        if (hasReminderCollision) {
+                            WarningBanner(
+                                text = stringResource(R.string.reminder_collision_note),
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                                    .testTag("reminder_collision_banner"),
+                            )
+                        }
+
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+
+                        // Subject packing checklists
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Backpack,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.reminder_checklist_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Text(
+                                        text = if (uiState.subjectChecklists.isEmpty()) {
+                                            stringResource(R.string.reminder_checklist_empty)
+                                        } else {
+                                            stringResource(R.string.reminder_checklist_desc)
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            FilledTonalButton(
+                                onClick = { showChecklistDialog = true },
+                                shape = CircleShape,
+                                modifier = Modifier.height(48.dp).testTag("settings_manage_checklist_button"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.reminder_checklist_manage, uiState.subjectChecklists.size),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+
+                        // Next scheduled reminder status & battery saver note
+                        val nextRun = uiState.plannedReminders.firstOrNull()
+                        val nextSummary = if (nextRun != null) {
+                            val kindLabel = when (nextRun.kind) {
+                                ReminderKind.EVENING -> "Nhắc tối"
+                                ReminderKind.WEEKLY -> "Nhắc tuần mới"
+                                ReminderKind.MERGED -> "Gộp tuần mới & ngày mai"
+                            }
+                            val hh = (nextRun.triggerMinutesOfDay / 60).toString().padStart(2, '0')
+                            val mm = (nextRun.triggerMinutesOfDay % 60).toString().padStart(2, '0')
+                            stringResource(
+                                R.string.reminder_next_scheduled,
+                                "$kindLabel • ${nextRun.triggerDate.toDisplayString()} lúc $hh:$mm",
+                            )
+                        } else {
+                            stringResource(R.string.reminder_none_scheduled)
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = nextSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = stringResource(R.string.reminder_battery_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -601,6 +926,54 @@ fun SettingsScreen(
                 onClearAllTimetable()
                 showClearAllDialog = false
             },
+        )
+    }
+
+    if (showEveningTimeDialog) {
+        ReminderTimeDialog(
+            titleRes = R.string.reminder_time_dialog_evening,
+            currentTime = uiState.reminderConfig.eveningTime,
+            onDismiss = { showEveningTimeDialog = false },
+            onSave = { time ->
+                onChangeEveningTime(time)
+                showEveningTimeDialog = false
+            },
+        )
+    }
+
+    if (showWeeklyTimeDialog) {
+        ReminderTimeDialog(
+            titleRes = R.string.reminder_time_dialog_weekly,
+            currentTime = uiState.reminderConfig.weeklyTime,
+            onDismiss = { showWeeklyTimeDialog = false },
+            onSave = { time ->
+                onChangeWeeklyTime(time)
+                showWeeklyTimeDialog = false
+            },
+        )
+    }
+
+    if (showChecklistDialog) {
+        SubjectChecklistDialog(
+            availableSubjects = availableSubjects,
+            existingChecklists = uiState.subjectChecklists,
+            onDismiss = { showChecklistDialog = false },
+            onSave = { subj, items ->
+                onSaveChecklist(subj, items)
+            },
+            onDelete = onDeleteChecklist,
+        )
+    }
+
+    previewDecision?.let { decision ->
+        ReminderPreviewDialog(
+            title = if (decision.shouldSend) decision.title else stringResource(R.string.reminder_preview_title),
+            body = if (decision.shouldSend) {
+                decision.body
+            } else {
+                decision.skipReason ?: "Ngày mai không có buổi học để gửi nhắc tối."
+            },
+            onDismiss = { previewDecision = null },
         )
     }
 }

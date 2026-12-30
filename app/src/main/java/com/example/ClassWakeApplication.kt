@@ -20,6 +20,8 @@ class AppContainer(application: Application) {
             alarmOverrideDao = database.alarmOverrideDao(),
             alarmSuppressionDao = database.alarmSuppressionDao(),
             scheduledAlarmDao = database.scheduledAlarmDao(),
+            reminderConfigDao = database.reminderConfigDao(),
+            subjectChecklistDao = database.subjectChecklistDao(),
         )
     }
     val alarmScheduler: AlarmScheduler by lazy {

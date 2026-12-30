@@ -162,3 +162,35 @@ data class ScheduledAlarmEntity(
     val wakeTime: String,
     val campusName: String,
 )
+
+/**
+ * Local configuration and deduplication state for non-exact schedule reminders.
+ */
+@Entity(tableName = "reminder_config")
+data class ReminderConfigEntity(
+    @PrimaryKey val id: Int = 1,
+    val eveningEnabled: Boolean = true,
+    /** "HH:mm" default 21:00 */
+    val eveningTime: String = "21:00",
+    val weeklyEnabled: Boolean = true,
+    /** "HH:mm" on Sunday default 20:00 */
+    val weeklyTime: String = "20:00",
+    val lastEveningSentDateIso: String? = null,
+    val lastWeeklySentDateIso: String? = null,
+    val lastMergedSentDateIso: String? = null,
+)
+
+/**
+ * User-editable packing/bring checklist items associated with a subject name.
+ */
+@Entity(tableName = "subject_checklists")
+data class SubjectChecklistEntity(
+    @PrimaryKey val subjectKey: String,
+    val subjectDisplayName: String,
+    /** Items stored separated by newlines */
+    val itemsNewline: String = "",
+    val updatedAtMillis: Long = System.currentTimeMillis(),
+) {
+    fun itemList(): List<String> =
+        itemsNewline.lines().map { it.trim() }.filter { it.isNotEmpty() }
+}
