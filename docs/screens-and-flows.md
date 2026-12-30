@@ -1,5 +1,7 @@
 # Màn hình và luồng sử dụng ClassWake
 
+> Luồng mặc định hiện tại dùng lịch trong khoảng 1–7 ngày, không lặp cả học kỳ. Xem [quy tắc lịch theo tuần](weekly-timetable-rules.md). Các mô tả tuần lẻ/chẵn và học kỳ bên dưới chỉ áp dụng cho dữ liệu cũ.
+
 ## 1. Điều hướng
 
 Thanh điều hướng chính gồm **Trang chủ**, **Lịch học**, **Báo thức**, **Cài đặt**. Nhập ảnh và chỉnh sửa mở từ trang Lịch học. Màn hình chuông mở khi báo thức được kích hoạt theo khả năng hiển thị của Android.

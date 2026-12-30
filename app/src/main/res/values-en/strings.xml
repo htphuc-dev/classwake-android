@@ -53,4 +53,14 @@
     <string name="extra_privacy">Privacy</string>
     <string name="extra_privacy_desc">Images are recognized on your device. Timetables and preferences are stored locally. Device backup may depend on Android settings.</string>
 <string name="ringing_notification_title">Time for class! %1$s</string><string name="ringing_view_session">View all classes</string><string name="ringing_session_title">Session timetable</string>
+    <string name="import_date_title">Schedule date range</string>
+    <string name="import_date_help">Defaults to one week. For a shorter timetable, choose its start date and number of days.</string>
+    <string name="import_start_date">Starts %1$s</string>
+    <string name="import_duration">%1$d days</string>
+    <string name="import_date_end">Through %1$s</string>
+    <string name="import_alarm_default">Saving automatically schedules alarms for days with classes. You can change the dismissal challenge in Settings.</string>
+    <string name="import_outside_range">A selected class falls outside this date range. Change the dates or deselect it.</string>
+    <string name="schedule_week_title">Weekly timetable</string>
+    <string name="import_permission_title">Allow alarms</string>
+    <string name="import_permission_desc">Your timetable is saved. Allow notifications and exact alarms to receive reminders and alarms on time.</string>
 </resources>

@@ -1,5 +1,7 @@
 # Mô hình dữ liệu dự kiến
 
+> Luồng mặc định hiện tại dùng lịch trong khoảng 1–7 ngày, không lặp cả học kỳ. Xem [quy tắc lịch theo tuần](weekly-timetable-rules.md). Các mô tả tuần lẻ/chẵn và học kỳ bên dưới chỉ áp dụng cho dữ liệu cũ.
+
 ## Các thực thể
 | Thực thể | Trường chính | Vai trò |
 |---|---|---|

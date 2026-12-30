@@ -48,6 +48,7 @@ import com.example.ui.model.Weekday
 fun ClassEditorDialog(
     existing: TimetableClassEntity?,
     defaultWeekday: Weekday,
+    defaultDate: SimpleDate = SimpleDate.today(),
     campuses: List<CampusEntity>,
     onDismiss: () -> Unit,
     onSave: (TimetableClassEntity) -> Unit,
@@ -67,8 +68,8 @@ fun ClassEditorDialog(
         mutableStateOf(existing?.let { SessionType.fromName(it.sessionType) } ?: SessionType.LECTURE)
     }
     var selectedCampusId by remember { mutableStateOf<Long?>(existing?.campusId) }
-    var startDateOverride by remember { mutableStateOf(existing?.startDateIso.orEmpty()) }
-    var endDateOverride by remember { mutableStateOf(existing?.endDateIso.orEmpty()) }
+    var startDateOverride by remember { mutableStateOf(if (existing == null) defaultDate.startOfWeek().toIsoString() else existing.startDateIso.orEmpty()) }
+    var endDateOverride by remember { mutableStateOf(if (existing == null) defaultDate.startOfWeek().plusDays(6).toIsoString() else existing.endDateIso.orEmpty()) }
     var note by remember { mutableStateOf(existing?.note.orEmpty()) }
     var errorRes by remember { mutableStateOf<Int?>(null) }
 
@@ -181,21 +182,6 @@ fun ClassEditorDialog(
                             selected = weekday == day,
                             onClick = { weekday = day },
                             label = { Text(stringResource(day.shortLabelRes)) },
-                        )
-                    }
-                }
-
-                Text(
-                    text = stringResource(R.string.field_week_rule),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WeekRule.entries.forEach { rule ->
-                        FilterChip(
-                            selected = weekRule == rule,
-                            onClick = { weekRule = rule },
-                            label = { Text(stringResource(rule.labelRes)) },
-                            modifier = Modifier.testTag("class_rule_chip_${rule.name.lowercase()}"),
                         )
                     }
                 }

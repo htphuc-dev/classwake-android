@@ -66,6 +66,7 @@ fun NextWeekOverviewScreen(
     onOpenDaySchedule: (SimpleDate) -> Unit,
     onEditClasses: () -> Unit,
     onEditEvents: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isDark = isDarkSurfaceActive()
@@ -107,6 +108,11 @@ fun NextWeekOverviewScreen(
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                item {
+                    Button(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.schedule_import_ocr))
+                    }
+                }
                 item {
                     Surface(
                         shape = MaterialTheme.shapes.extraLarge,

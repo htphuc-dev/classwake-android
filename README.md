@@ -64,3 +64,5 @@ Bổ sung họ tên, MSSV và lớp trước khi nộp bài.
 
 
 
+
+Quy tắc nhập lịch theo tuần và nhắc cập nhật được mô tả tại [Lịch học theo khoảng ngày](docs/weekly-timetable-rules.md).

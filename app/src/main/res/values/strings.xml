@@ -430,4 +430,14 @@
     <string name="extra_privacy">Quyền riêng tư</string>
     <string name="extra_privacy_desc">Ảnh được đọc trên điện thoại. Lịch và tùy chọn được lưu trên thiết bị. Việc sao lưu phụ thuộc vào cài đặt điện thoại.</string>
 <string name="ringing_notification_title">Dậy đi học! %1$s</string><string name="ringing_view_session">Xem lịch cả buổi</string><string name="ringing_session_title">Lịch học trong buổi</string>
+    <string name="import_date_title">Khoảng ngày áp dụng</string>
+    <string name="import_date_help">Mặc định là một tuần. Nếu ảnh chỉ có lịch vài ngày, hãy chọn ngày bắt đầu và số ngày tương ứng.</string>
+    <string name="import_start_date">Bắt đầu %1$s</string>
+    <string name="import_duration">%1$d ngày</string>
+    <string name="import_date_end">Đến hết %1$s</string>
+    <string name="import_alarm_default">Khi lưu, ClassWake sẽ tự đặt báo thức cho các ngày có lịch. Bạn có thể đổi thử thách trong Cài đặt.</string>
+    <string name="import_outside_range">Có môn nằm ngoài khoảng ngày đã chọn. Hãy sửa khoảng ngày hoặc bỏ chọn môn đó.</string>
+    <string name="schedule_week_title">Lịch trong tuần</string>
+    <string name="import_permission_title">Cho phép đặt báo thức</string>
+    <string name="import_permission_desc">Lịch đã lưu. Hãy cho phép thông báo và báo thức chính xác để nhận lời nhắc và chuông đúng giờ.</string>
 </resources>

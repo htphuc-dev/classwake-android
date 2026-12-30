@@ -1,5 +1,7 @@
 # Nguyên lý hoạt động
 
+> Luồng mặc định hiện tại dùng lịch trong khoảng 1–7 ngày, không lặp cả học kỳ. Xem [quy tắc lịch theo tuần](weekly-timetable-rules.md). Các mô tả tuần lẻ/chẵn và học kỳ bên dưới chỉ áp dụng cho dữ liệu cũ.
+
 ## Nhập ảnh và OCR
 1. Người dùng chọn ảnh qua trình chọn ảnh Android.
 2. OCR đọc văn bản và tọa độ trên thiết bị. Bộ phân tích ánh xạ vị trí vào cột ngày, hàng tiết của mẫu đã hỗ trợ.

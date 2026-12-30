@@ -143,12 +143,13 @@ object TimetableEngine {
     ): DayScheduleResult {
         val campusMap = campuses.associateBy { it.id }
         val weekInfo = computeWeekInfo(date, semester)
-        val isWithinSemester = isDateWithinRange(date, semester.startDateIso, semester.endDateIso)
+        val isWithinSemester = isDateWithinRange(date, semester.startDateIso, semester.endDateIso) ||
+            classes.any { isDateWithinRange(date, it.startDateIso, it.endDateIso) }
         val holiday = findHolidayForDate(date, holidays)
         val regularList = mutableListOf<ResolvedOccurrence>()
         var suppressedByHoliday = false
 
-        if (isWithinSemester) {
+        run {
             val matchingRegular = classes.filter { cls ->
                 if (cls.weekdayOrder != date.weekdayOrder) return@filter false
                 val classStart = SimpleDate.parseIso(cls.startDateIso)

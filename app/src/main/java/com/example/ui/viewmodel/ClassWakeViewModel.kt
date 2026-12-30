@@ -312,7 +312,7 @@ class ClassWakeViewModel(
     }
 
     fun handleReminderIntent(target: String?, dateIso: String?) {
-        if (target == ReminderPlanEngine.TARGET_TOMORROW || target == ReminderPlanEngine.TARGET_NEXT_WEEK) {
+        if (target == ReminderPlanEngine.TARGET_TOMORROW || target == ReminderPlanEngine.TARGET_NEXT_WEEK || target == ReminderPlanEngine.TARGET_IMPORT) {
             localControls.update {
                 it.copy(pendingReminderNav = ReminderNavRequest(target = target, dateIso = dateIso))
             }
@@ -579,22 +579,26 @@ class ClassWakeViewModel(
 
     fun confirmOcrImport(
         confirmedDrafts: List<com.example.domain.ocr.OcrDraftClass>,
+        start: SimpleDate,
+        end: SimpleDate,
         onSaved: () -> Unit = {},
     ) {
         val entities = confirmedDrafts
             .filter { it.selected && !it.hasBlockingErrors }
             .mapNotNull { it.toEntityOrNull() }
+            .map { it.copy(startDateIso = start.toIsoString(), endDateIso = end.toIsoString(), weekRule = "WEEKLY") }
+        if (end < start || end.toEpochDay() - start.toEpochDay() > 6) return
         if (entities.isEmpty()) {
             postMessage("Không có môn học hợp lệ nào để lưu.")
             return
         }
         viewModelScope.launch {
             entities.forEach { entity -> repository.saveClass(entity) }
+            val profile = repository.getWakeProfileSnapshot()
+            if (!profile.autoAlarmEnabled) repository.saveWakeProfile(profile.copy(autoAlarmEnabled = true))
             val report = alarmScheduler.syncAlarms()
-            if (!report.autoAlarmEnabled && report.plan.plannedAlarms.isNotEmpty()) {
-                localControls.update { it.copy(showConsentDialog = true) }
-            }
-            reportSyncFeedback("Đã xác nhận & lưu ${entities.size} môn học từ OCR vào Room.", report)
+            syncRemindersAction()
+            reportSyncFeedback("Đã lưu ${entities.size} môn học cho khoảng ngày đã chọn.", report)
             onSaved()
         }
     }

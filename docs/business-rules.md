@@ -1,5 +1,7 @@
 # Quy tắc nghiệp vụ báo thức
 
+> Luồng mặc định hiện tại dùng lịch trong khoảng 1–7 ngày, không lặp cả học kỳ. Xem [quy tắc lịch theo tuần](weekly-timetable-rules.md). Các mô tả tuần lẻ/chẵn và học kỳ bên dưới chỉ áp dụng cho dữ liệu cũ.
+
 Tài liệu này là nguồn quy tắc cho việc triển khai và kiểm thử ClassWake.
 
 ## 1. Gom buổi học

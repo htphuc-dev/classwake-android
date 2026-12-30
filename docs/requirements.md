@@ -1,5 +1,7 @@
 # Đặc tả ClassWake
 
+> Luồng mặc định hiện tại dùng lịch trong khoảng 1–7 ngày, không lặp cả học kỳ. Xem [quy tắc lịch theo tuần](weekly-timetable-rules.md). Các mô tả tuần lẻ/chẵn và học kỳ bên dưới chỉ áp dụng cho dữ liệu cũ.
+
 ## 1. Mục tiêu
 
 ClassWake là ứng dụng Android giúp sinh viên nhập thời khóa biểu từ ảnh, tính giờ thức dậy theo thời gian cá nhân và chuẩn bị cho buổi học tiếp theo. Ứng dụng hoạt động chủ yếu trên thiết bị, không yêu cầu tài khoản.

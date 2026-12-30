@@ -66,6 +66,10 @@ object ReminderPlanEngine {
     const val DEFAULT_WEEKLY_TIME = "20:00"
     const val TARGET_TOMORROW = "tomorrow"
     const val TARGET_NEXT_WEEK = "next_week"
+    const val TARGET_IMPORT = "import_timetable"
+
+    private fun isScheduleEnd(date: SimpleDate, classes: List<TimetableClassEntity>): Boolean =
+        classes.any { it.startDateIso != null && it.endDateIso == date.toIsoString() }
 
     fun normalizeSubjectKey(raw: String): String =
         raw.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
@@ -196,10 +200,9 @@ object ReminderPlanEngine {
 
         var nextWeekly: PlannedReminderRun? = null
         if (config.weeklyEnabled && weeklyMinutes != null) {
-            // Find next Sunday (weekdayOrder == 6)
-            val daysToSunday = (6 - today.weekdayOrder).coerceAtLeast(0)
-            var candidateDate = today.plusDays(daysToSunday)
-            for (attempt in 0..2) {
+            for (offset in 0..14) {
+                val candidateDate = today.plusDays(offset)
+                if (candidateDate.weekdayOrder != 6 && !isScheduleEnd(candidateDate, classes)) continue
                 val fireEpoch = AlarmPlanEngine.toEpochMillis(candidateDate, weeklyMinutes, timeZone)
                 val alreadySent = config.lastWeeklySentDateIso == candidateDate.toIsoString() ||
                     config.lastMergedSentDateIso == candidateDate.toIsoString()
@@ -214,11 +217,9 @@ object ReminderPlanEngine {
                     )
                     break
                 }
-                candidateDate = candidateDate.plusDays(7)
             }
         }
 
-        // Merge if both reminders land on the exact same date & minute and are both valid.
         if (nextEvening != null &&
             nextWeekly != null &&
             nextEvening.triggerDate == nextWeekly.triggerDate &&
@@ -268,7 +269,7 @@ object ReminderPlanEngine {
             config.lastEveningSentDateIso != fireDate.toIsoString() &&
             config.lastMergedSentDateIso != fireDate.toIsoString()
         val weeklyValid = config.weeklyEnabled &&
-            fireDate.weekdayOrder == 6 &&
+            (fireDate.weekdayOrder == 6 || isScheduleEnd(fireDate, classes)) &&
             config.lastWeeklySentDateIso != fireDate.toIsoString() &&
             config.lastMergedSentDateIso != fireDate.toIsoString()
 
@@ -337,6 +338,18 @@ object ReminderPlanEngine {
                 )
             }
             ReminderKind.WEEKLY -> {
+                if (fireDate.weekdayOrder != 6 && isScheduleEnd(fireDate, classes)) {
+                    return ReminderFireDecision(
+                        kind = ReminderKind.WEEKLY,
+                        shouldSend = true,
+                        fireDate = fireDate,
+                        title = "Lịch học sắp kết thúc",
+                        body = "Bạn có muốn cập nhật thời khóa biểu để tiếp tục nhận báo thức không? Chạm để nhập lịch mới.",
+                        primaryTarget = TARGET_IMPORT,
+                        primaryDateIso = fireDate.plusDays(1).toIsoString(),
+                        dedupKey = buildDedupKey(ReminderKind.WEEKLY, fireDate),
+                    )
+                }
                 val overview = buildNextWeekOverview(fireDate, semester, campuses, classes, holidays, makeups, wakeProfile)
                 val content = buildWeeklyText(overview)
                 ReminderFireDecision(
@@ -441,7 +454,7 @@ object ReminderPlanEngine {
         if (overview.overlapCount > 0) {
             parts.add("Cảnh báo: ${overview.overlapCount} lịch trùng giờ.")
         }
-        parts.add("Chạm để kiểm tra, sửa lịch, ngày nghỉ và học bù.")
+        parts.add("Hãy kiểm tra và cập nhật thời khóa biểu nếu có lịch mới.")
 
         return "Kiểm tra lịch tuần mới ($weekLabel)" to parts.joinToString(" ")
     }

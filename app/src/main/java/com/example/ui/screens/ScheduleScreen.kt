@@ -507,6 +507,7 @@ fun ScheduleScreen(
         ClassEditorDialog(
             existing = editingClass,
             defaultWeekday = uiState.selectedDate.weekday,
+            defaultDate = uiState.selectedDate,
             campuses = uiState.campuses,
             onDismiss = { showClassDialog = false },
             onSave = { entity ->
@@ -562,7 +563,6 @@ private fun WeekHeaderBar(
     uiState: ClassWakeUiState,
     onShiftWeek: (Int) -> Unit,
 ) {
-    val weekInfo = uiState.selectedWeekInfo
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -583,10 +583,8 @@ private fun WeekHeaderBar(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = weekInfo?.let {
-                        stringResource(R.string.week_label_format, it.weekNumber, stringResource(it.parity.labelRes))
-                    } ?: uiState.semesterConfig.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    text = stringResource(R.string.schedule_week_title),
+                      style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

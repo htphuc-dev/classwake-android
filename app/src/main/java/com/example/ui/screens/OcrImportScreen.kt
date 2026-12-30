@@ -121,11 +121,16 @@ import kotlinx.coroutines.launch
 fun OcrImportScreen(
     uiState: ClassWakeUiState,
     onBack: () -> Unit,
-    onConfirmImport: (List<OcrDraftClass>) -> Unit,
+    onConfirmImport: (List<OcrDraftClass>, com.example.data.util.SimpleDate, com.example.data.util.SimpleDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var rangeStart by remember {
+        val today = com.example.data.util.SimpleDate.today()
+        mutableStateOf(if (today.weekdayOrder >= 5) today.startOfWeek().plusDays(7) else today.startOfWeek())
+    }
+    var rangeDays by remember { mutableIntStateOf(7) }
 
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -140,6 +145,7 @@ fun OcrImportScreen(
         mutableStateOf(
             OcrGridConfig(
                 defaultCampusId = uiState.campuses.firstOrNull()?.id,
+                weekParityMode = WeekParityTokenMode.ALL_WEEKLY,
             ),
         )
     }
@@ -262,7 +268,12 @@ fun OcrImportScreen(
     val overlapCount = selectedDrafts.count {
         OcrDraftWarning.OVERLAPS_EXISTING in it.warnings || OcrDraftWarning.OVERLAPS_IN_DRAFT in it.warnings
     }
-    val canConfirm = selectedDrafts.isNotEmpty() && blockingErrorCount == 0
+    val rangeEnd = rangeStart.plusDays(rangeDays - 1)
+    val outsideRange = selectedDrafts.any { draft ->
+        val weekday = draft.weekdayOrder
+        weekday == null || (0 until rangeDays).none { rangeStart.plusDays(it).weekdayOrder == weekday }
+    }
+    val canConfirm = selectedDrafts.isNotEmpty() && blockingErrorCount == 0 && !outsideRange
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -315,7 +326,7 @@ fun OcrImportScreen(
                             if (overlapCount > 0) {
                                 showOverlapConfirmDialog = true
                             } else {
-                                onConfirmImport(selectedDrafts)
+                                onConfirmImport(selectedDrafts, rangeStart, rangeEnd)
                             }
                         },
                         enabled = canConfirm && !isProcessing,
@@ -371,6 +382,36 @@ fun OcrImportScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
+                        }
+                    }
+                }
+
+                item {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.import_date_title), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.import_date_help), style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = {
+                                android.app.DatePickerDialog(context, { _, year, month, day ->
+                                    rangeStart = com.example.data.util.SimpleDate(year, month + 1, day)
+                                }, rangeStart.year, rangeStart.month - 1, rangeStart.day).show()
+                            }) {
+                                Text(stringResource(R.string.import_start_date, rangeStart.toDisplayString()))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.import_duration, rangeDays), Modifier.weight(1f))
+                                TextButton(onClick = { rangeDays-- }, enabled = rangeDays > 1) { Text("−") }
+                                TextButton(onClick = { rangeDays++ }, enabled = rangeDays < 7) { Text("+") }
+                            }
+                            Text(stringResource(R.string.import_date_end, rangeEnd.toDisplayString()))
+                            Text(stringResource(R.string.import_alarm_default), style = MaterialTheme.typography.bodySmall)
+                            if (outsideRange) {
+                                Text(stringResource(R.string.import_outside_range), color = MaterialTheme.colorScheme.error)
+                            }
                         }
                     }
                 }
@@ -685,49 +726,6 @@ fun OcrImportScreen(
                                     }
 
                                     Text(
-                                        text = stringResource(R.string.ocr_config_parity_mode),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        val modes = listOf(
-                                            WeekParityTokenMode.AUTO_LABELS to R.string.ocr_parity_mode_auto,
-                                            WeekParityTokenMode.SYMBOL_BASED to R.string.ocr_parity_mode_symbol,
-                                            WeekParityTokenMode.ALL_WEEKLY to R.string.ocr_parity_mode_weekly,
-                                        )
-                                        modes.forEach { (mode, labelRes) ->
-                                            FilterChip(
-                                                selected = gridConfig.weekParityMode == mode,
-                                                onClick = { gridConfig = gridConfig.copy(weekParityMode = mode) },
-                                                label = { Text(stringResource(labelRes)) },
-                                                modifier = Modifier.heightIn(min = 48.dp),
-                                            )
-                                        }
-                                    }
-
-                                    if (gridConfig.weekParityMode != WeekParityTokenMode.ALL_WEEKLY) {
-                                        OutlinedTextField(
-                                            value = gridConfig.oddTokenPattern,
-                                            onValueChange = { gridConfig = gridConfig.copy(oddTokenPattern = it) },
-                                            label = { Text(stringResource(R.string.ocr_config_odd_pattern)) },
-                                            singleLine = true,
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                        OutlinedTextField(
-                                            value = gridConfig.evenTokenPattern,
-                                            onValueChange = { gridConfig = gridConfig.copy(evenTokenPattern = it) },
-                                            label = { Text(stringResource(R.string.ocr_config_even_pattern)) },
-                                            singleLine = true,
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                    }
-
-                                    Text(
                                         text = stringResource(R.string.ocr_config_grid_bounds),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -943,7 +941,7 @@ fun OcrImportScreen(
             onDismiss = { showOverlapConfirmDialog = false },
             onConfirmSave = {
                 showOverlapConfirmDialog = false
-                onConfirmImport(selectedDrafts)
+                onConfirmImport(selectedDrafts, rangeStart, rangeEnd)
             },
         )
     }

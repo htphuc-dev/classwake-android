@@ -30,6 +30,8 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -46,6 +48,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,6 +106,7 @@ fun ClassWakeApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val snackbarHostState = remember { SnackbarHostState() }
+    var showImportPermissions by remember { mutableStateOf(false) }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -144,6 +149,7 @@ fun ClassWakeApp(
     LaunchedEffect(uiState.pendingReminderNav) {
         val request = uiState.pendingReminderNav ?: return@LaunchedEffect
         when (request.target) {
+            ReminderPlanEngine.TARGET_IMPORT -> navController.navigate(ROUTE_OCR_IMPORT) { launchSingleTop = true }
             ReminderPlanEngine.TARGET_TOMORROW -> {
                 val targetDate = request.dateIso?.let { SimpleDate.parseIso(it) }
                     ?: uiState.today.plusDays(1)
@@ -307,9 +313,11 @@ fun ClassWakeApp(
                         OcrImportScreen(
                             uiState = uiState,
                             onBack = { navController.popBackStack() },
-                            onConfirmImport = { drafts ->
-                                viewModel.confirmOcrImport(drafts) {
+                            onConfirmImport = { drafts, start, end ->
+                                viewModel.confirmOcrImport(drafts, start, end) {
                                     navController.popBackStack()
+                                    showImportPermissions = !uiState.hasExactAlarmPermission ||
+                                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !uiState.hasNotificationPermission)
                                 }
                             },
                         )
@@ -359,6 +367,7 @@ fun ClassWakeApp(
                                 viewModel.selectScheduleTab(ScheduleTab.CLASSES)
                                 navigateToTab(AppRoute.SCHEDULE)
                             },
+                            onImport = { navController.navigate(ROUTE_OCR_IMPORT) },
                             onEditEvents = {
                                 viewModel.selectScheduleTab(ScheduleTab.EVENTS)
                                 navigateToTab(AppRoute.SCHEDULE)
@@ -413,6 +422,31 @@ fun ClassWakeApp(
                     }
                 }
             }
+        }
+    }
+
+    if (showImportPermissions) {
+        val needsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !uiState.hasNotificationPermission
+        if (!needsNotifications && uiState.hasExactAlarmPermission) {
+            LaunchedEffect(Unit) { showImportPermissions = false }
+        } else {
+            AlertDialog(
+                onDismissRequest = { showImportPermissions = false },
+                title = { Text(stringResource(R.string.import_permission_title)) },
+                text = { Text(stringResource(R.string.import_permission_desc)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (needsNotifications) {
+                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            context.startActivity(com.example.alarm.AlarmPermissionHelper.buildExactAlarmSettingsIntent(context))
+                        }
+                    }) { Text(stringResource(R.string.action_grant_permission)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showImportPermissions = false }) { Text(stringResource(R.string.action_later)) }
+                },
+            )
         }
     }
 

@@ -30,10 +30,10 @@ data class WakeProfileEntity(
     val defaultCommuteMinutes: Int = 20,
     val safetyBufferMinutes: Int = 10,
     val themeMode: String = "SYSTEM",
-    /** Auto-alarm defaults to OFF until user explicitly consents. */
-    val autoAlarmEnabled: Boolean = false,
+    /** Automatically schedule alarms when a timetable is saved. */
+    val autoAlarmEnabled: Boolean = true,
     /** Whether dismissing an alarm requires solving a math challenge. */
-    val mathChallengeEnabled: Boolean = false,
+    val mathChallengeEnabled: Boolean = true,
 )
 
 @Entity(

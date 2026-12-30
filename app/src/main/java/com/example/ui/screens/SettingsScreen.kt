@@ -564,60 +564,6 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = stringResource(R.string.settings_section_semester)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(40.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CalendarMonth,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = uiState.semesterConfig.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_semester_range, startDisplay, endDisplay),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (anchorDate != null && anchorWeekInfo != null) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.settings_semester_anchor,
-                                        anchorDate.toDisplayString(),
-                                        anchorWeekInfo.weekNumber,
-                                        stringResource(anchorWeekInfo.parity.labelRes),
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                        TextButton(onClick = { showSemesterDialog = true }) {
-                            Text(stringResource(R.string.settings_edit_semester))
-                        }
-                    }
-                }
-            }
-
-            item {
                 SettingsSection(title = stringResource(R.string.settings_section_campus)) {
                     Column {
                         if (uiState.campuses.isEmpty()) {
