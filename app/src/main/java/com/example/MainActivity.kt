@@ -29,6 +29,10 @@ import com.example.ui.viewmodel.ClassWakeUiState
 import com.example.ui.viewmodel.ClassWakeViewModel
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     private var incomingReminderNav by mutableStateOf<Pair<String, String?>?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -152,7 +152,8 @@ class AlarmPlaybackService : Service() {
 
     private fun startAlarmSound() {
         stopMediaOnly()
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        val uri = getSharedPreferences("alarm_audio", MODE_PRIVATE).getString("uri", null)?.let { android.net.Uri.parse(it) }
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             ?: return

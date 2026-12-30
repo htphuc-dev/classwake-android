@@ -418,4 +418,15 @@
     <string name="next_week_free_day">Không có lịch học</string>
     <string name="next_week_overlap_banner">Phát hiện %1$d cảnh báo trùng giờ trong tuần sau.</string>
     <string name="makeup_original_date_note">Ngày gốc dùng để ghi chú. Nếu buổi gốc được nghỉ, hãy nhập ngày nghỉ hoặc tắt buổi tương ứng.</string>
+    <string name="extra_settings_title">Tùy chọn ứng dụng</string>
+    <string name="extra_language">Ngôn ngữ</string>
+    <string name="extra_sound">Âm thanh báo thức</string>
+    <string name="extra_choose_sound">Chọn âm thanh hệ thống</string>
+    <string name="extra_snooze">Báo lại sau 5 phút, tối đa 3 lần.</string>
+    <string name="extra_data">Dữ liệu lịch học</string>
+    <string name="extra_data_desc">Lịch được lưu trên thiết bị. Quản lý hoặc xóa lịch ở phần bên dưới.</string>
+    <string name="extra_about">Giới thiệu ClassWake</string>
+    <string name="extra_about_desc">ClassWake %1$s\nỨng dụng lịch học và báo thức dành cho sinh viên. Mã nguồn và giấy phép MIT có trong kho GitHub ClassWake.</string>
+    <string name="extra_privacy">Quyền riêng tư</string>
+    <string name="extra_privacy_desc">Ảnh được nhận dạng trên thiết bị. Lịch và tùy chọn được lưu cục bộ. Sao lưu thiết bị có thể phụ thuộc cài đặt Android.</string>
 </resources>
