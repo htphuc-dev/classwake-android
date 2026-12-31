@@ -30,6 +30,10 @@ data class OcrDocumentSnapshot(
     val blocks: List<OcrTextBlock>,
     val sourceRotationDegrees: Int = 0,
     val isIllustrativeDemo: Boolean = false,
+    /** Candidate horizontal grid rules detected from the source image, in upright pixels. */
+    val horizontalGridLines: List<Int> = emptyList(),
+    /** Candidate vertical grid rules detected from the source image, in upright pixels. */
+    val verticalGridLines: List<Int> = emptyList(),
 )
 
 data class PeriodTimeSlot(

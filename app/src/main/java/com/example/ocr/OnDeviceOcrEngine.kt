@@ -72,7 +72,10 @@ object OnDeviceOcrEngine {
 
             var sampleSize = 1
             val maxDim = max(boundsOpts.outWidth, boundsOpts.outHeight)
-            while (maxDim / sampleSize > MAX_BITMAP_DIMENSION) {
+            // BitmapFactory samples by integer factors. Keep the largest decoded size that
+            // stays near the OCR target instead of stepping down one power of two too far
+            // (for example, 2464px screenshots used to become only 1232px wide).
+            while (maxDim / (sampleSize * 2) >= MAX_BITMAP_DIMENSION) {
                 sampleSize *= 2
             }
 
@@ -187,9 +190,61 @@ object OnDeviceOcrEngine {
                         )
                     }
             }
-            result
+            if (result is OcrReadResult.Success) {
+                val (horizontalGridLines, verticalGridLines) = withContext(Dispatchers.Default) {
+                    detectGridLines(bitmap)
+                }
+                result.copy(
+                    snapshot = result.snapshot.copy(
+                        horizontalGridLines = horizontalGridLines,
+                        verticalGridLines = verticalGridLines,
+                    ),
+                )
+            } else {
+                result
+            }
         } finally {
             recognizer.close()
         }
+    }
+
+    /** Finds long, high-contrast separators without retaining or uploading image pixels. */
+    private fun detectGridLines(bitmap: Bitmap): Pair<List<Int>, List<Int>> {
+        fun scan(positionCount: Int, sampleCount: Int, horizontal: Boolean): List<Int> {
+            val crossCount = if (horizontal) bitmap.width else bitmap.height
+            val sampleTotal = minOf(sampleCount, crossCount)
+            if (positionCount < 2 || sampleTotal < 2) return emptyList()
+            val candidates = mutableListOf<Pair<Int, Int>>()
+            for (position in 0 until positionCount - 1) {
+                var changed = 0
+                for (sample in 0 until sampleTotal) {
+                    val cross = (sample.toLong() * (crossCount - 1) / (sampleTotal - 1)).toInt()
+                    val first = if (horizontal) bitmap.getPixel(cross, position) else bitmap.getPixel(position, cross)
+                    val second = if (horizontal) bitmap.getPixel(cross, position + 1) else bitmap.getPixel(position + 1, cross)
+                    val delta = maxOf(
+                        kotlin.math.abs(android.graphics.Color.red(first) - android.graphics.Color.red(second)),
+                        kotlin.math.abs(android.graphics.Color.green(first) - android.graphics.Color.green(second)),
+                        kotlin.math.abs(android.graphics.Color.blue(first) - android.graphics.Color.blue(second)),
+                    )
+                    if (delta >= 38) changed++
+                }
+                val score = changed * 100 / sampleTotal
+                if (score >= 34) candidates.add(position to score)
+            }
+
+            val lines = mutableListOf<Pair<Int, Int>>()
+            candidates.forEach { candidate ->
+                val previous = lines.lastOrNull()
+                if (previous != null && candidate.first - previous.first <= 3) {
+                    if (candidate.second > previous.second) lines[lines.lastIndex] = candidate
+                } else {
+                    lines.add(candidate)
+                }
+            }
+            return lines.map { it.first }
+        }
+
+        return scan(bitmap.height, 192, horizontal = true) to
+            scan(bitmap.width, 192, horizontal = false)
     }
 }

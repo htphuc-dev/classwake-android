@@ -17,10 +17,18 @@ import kotlin.math.abs
  */
 object OcrGridParser {
 
+    private data class WeekdayHeaderDetection(
+        val columns: Map<Int, Int>,
+        val blocks: Set<OcrTextBlock>,
+        val top: Int,
+        val bottom: Int,
+    )
+
     private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
     private val TIME_RANGE_REGEX = Regex(
-        """(\d{1,2})\s*[:hH]\s*(\d{2})\s*(?:[-–—~]|->|den|to)\s*(\d{1,2})\s*[:hH]\s*(\d{2})""",
+        """(\d{1,2})\s*[:hH]\s*(\d{2})\s*(?:[-–—~]|->|→|➜|den|to)\s*(\d{1,2})\s*[:hH]\s*(\d{2})""",
     )
+    private val TIME_TOKEN_REGEX = Regex("""(?<!\d)(\d{1,2})\s*[:hH.]\s*(\d{2})(?!\d)""")
     private val PERIOD_RANGE_REGEX = Regex(
         """(?:tiet|tiết|\bt)\s*\.?\s*(\d{1,2})(?:\s*(?:[-–—~,]|->|den|to)\s*(\d{1,2}))?""",
         RegexOption.IGNORE_CASE,
@@ -31,6 +39,7 @@ object OcrGridParser {
     )
     private val BARE_ROOM_CODE_REGEX = Regex("""\b([A-FGHLP]{1,3}\s?-?\d{2,4}[A-Z]?)\b""")
     private val COMPACT_ROOM_ONLY_REGEX = Regex("""^[A-Z]{1,2}\d{3}[A-Z]?$""")
+    private val COURSE_CODE_ONLY_REGEX = Regex("""^\(?[A-Z]{2,6}\d{2,6}[A-Z]?\)?$""", RegexOption.IGNORE_CASE)
 
     fun normalizeForMatch(raw: String): String {
         val decomposed = Normalizer.normalize(raw.trim().lowercase(Locale.ROOT), Normalizer.Form.NFD)
@@ -47,7 +56,7 @@ object OcrGridParser {
         campuses: List<CampusEntity>,
         existingClasses: List<TimetableClassEntity>,
     ): OcrParseResult {
-        val validBlocks = snapshot.blocks
+        val validBlocks = deduplicateBlocks(snapshot.blocks)
             .mapNotNull { block ->
                 val cleaned = block.text.trim()
                 if (cleaned.isEmpty()) null else block.copy(text = cleaned)
@@ -59,41 +68,40 @@ object OcrGridParser {
             )
         }
 
-        // 1. Detect weekday column headers (top 25% of image, excluding far-left period column) if enabled.
-        val detectedColumns = if (config.autoDetectHeaders) {
-            detectWeekdayHeaders(validBlocks, snapshot.imageWidth, snapshot.imageHeight, config.includeSunday)
+        // Find a horizontally aligned weekday band anywhere in the upper part of the image.
+        // Phone screenshots often include a browser/app toolbar above the actual timetable.
+        val headerDetection = if (config.autoDetectHeaders) {
+            detectWeekdayHeaderBand(validBlocks, snapshot.imageWidth, snapshot.imageHeight, config.includeSunday)
         } else {
-            emptyMap()
+            WeekdayHeaderDetection(emptyMap(), emptySet(), 0, 0)
         }
+        val detectedColumns = headerDetection.columns
         val usedAutoHeaders = detectedColumns.size >= 2
 
-        // 2. Detect period row headers (left 20% of image, below top weekday header band).
-        val detectedRows = detectPeriodRows(validBlocks, snapshot.imageWidth, snapshot.imageHeight, config.rowCount)
-
-        // Identify header block instances so we don't turn them into subject drafts.
-        val headerZoneBottom = (snapshot.imageHeight * 0.25f).toInt()
-        val headerMinX = (snapshot.imageWidth * 0.11f).toInt()
+        // The period labels at the far left should not be mistaken for weekday headers.
         val rowHeaderRight = (snapshot.imageWidth * 0.20f).toInt()
-
-        val weekdayHeaderBlocks = if (usedAutoHeaders) {
-            validBlocks.filter { block ->
-                block.bounds.centerY <= headerZoneBottom &&
-                    block.bounds.centerX >= headerMinX &&
-                    matchWeekdayHeader(block.text, config.includeSunday) != null
-            }.toSet()
-        } else {
-            emptySet()
-        }
+        val weekdayHeaderBlocks = if (usedAutoHeaders) headerDetection.blocks else emptySet()
+        val detectedRows = detectPeriodRows(
+            validBlocks.filterNot { it in weekdayHeaderBlocks },
+            snapshot.imageWidth,
+            snapshot.imageHeight,
+            config.rowCount,
+        )
 
         val headerBlockSet = buildSet {
             addAll(weekdayHeaderBlocks)
             validBlocks.forEach { block ->
+                val isRepeatedWeekdayHeader = usedAutoHeaders &&
+                    block.bounds.centerY > headerDetection.bottom &&
+                    block.bounds.centerX >= snapshot.imageWidth * 0.08f &&
+                    matchWeekdayHeader(block.text, config.includeSunday) != null
                 val isPeriodHeader = detectedRows.isNotEmpty() &&
                     block.bounds.centerX <= rowHeaderRight &&
                     matchPeriodHeader(block.text, config.rowCount) != null
-                val isCornerHeader = block.bounds.centerY <= headerZoneBottom &&
+                val isCornerHeader = usedAutoHeaders &&
+                    block.bounds.centerY <= headerDetection.bottom + 24 &&
                     isGenericTableHeader(block.text)
-                if (isPeriodHeader || isCornerHeader) {
+                if (isRepeatedWeekdayHeader || isPeriodHeader || isCornerHeader) {
                     add(block)
                 }
             }
@@ -110,24 +118,38 @@ object OcrGridParser {
             )
         }
 
-        // 3. Determine grid body rectangle using weekday header row bottom (never period rows).
+        // 3. Use header alignment to estimate the table's horizontal extent. Long grid rules
+        // detected in the image can snap those extents to actual borders when they are nearby.
+        val inferredHorizontalBounds = if (usedAutoHeaders) {
+            inferColumnBounds(
+                detectedColumns,
+                snapshot.imageWidth,
+                snapshot.verticalGridLines,
+            )
+        } else {
+            null
+        }
+
+        // 4. Anchor the table body under the detected header, optionally snapped to its first rule.
         val bodyTop = if (weekdayHeaderBlocks.isNotEmpty()) {
-            weekdayHeaderBlocks.maxOf { it.bounds.bottom } + 4
+            val headerBottom = headerDetection.bottom
+            val nearbyRule = snapshot.horizontalGridLines
+                .filter { it >= headerBottom - 3 && it <= headerBottom + snapshot.imageHeight * 0.10f }
+                .minOrNull()
+            (nearbyRule ?: headerBottom + 4) + if (nearbyRule != null) 2 else 0
         } else {
             (snapshot.imageHeight * config.gridTopFraction).toInt()
         }
         val bodyBottom = (snapshot.imageHeight * config.gridBottomFraction).toInt().coerceAtLeast(bodyTop + 10)
-        val bodyLeft = (snapshot.imageWidth * config.gridLeftFraction).toInt()
-        val bodyRight = (snapshot.imageWidth * config.gridRightFraction).toInt().coerceAtLeast(bodyLeft + 10)
+        val bodyLeft = inferredHorizontalBounds?.first ?: (snapshot.imageWidth * config.gridLeftFraction).toInt()
+        val bodyRight = inferredHorizontalBounds?.second
+            ?: (snapshot.imageWidth * config.gridRightFraction).toInt().coerceAtLeast(bodyLeft + 10)
 
-        // 4. Filter blocks inside grid body area & group into cell clusters.
+        // 5. Keep blocks inside the inferred table rectangle; toolbar, profile, and browser text
+        // outside the weekday columns will no longer become timetable drafts.
         val candidateBlocks = bodyBlocks.filter { block ->
-            if (usedAutoHeaders) {
-                block.bounds.centerY >= bodyTop - 12 && block.bounds.centerY <= bodyBottom + 24
-            } else {
-                block.bounds.centerX in (bodyLeft - 16)..(bodyRight + 16) &&
-                    block.bounds.centerY in (bodyTop - 16)..(bodyBottom + 16)
-            }
+            block.bounds.centerX in (bodyLeft - 16)..(bodyRight + 16) &&
+                block.bounds.centerY in (bodyTop - 16)..(bodyBottom + 16)
         }
 
         if (candidateBlocks.isEmpty()) {
@@ -191,7 +213,7 @@ object OcrGridParser {
             }
         }
 
-        // 5. Convert each cell cluster into a draft class entry.
+        // 6. Convert each cell cluster into one editable draft class entry.
         var explicitSignalCount = 0
         val drafts = clusteredCells.mapNotNull { cluster ->
             val combinedLines = cluster.map { it.block.text }.distinct()
@@ -251,6 +273,14 @@ object OcrGridParser {
                 warnings = initialWarnings,
                 selected = true,
             )
+        }.distinctBy { draft ->
+            listOf(
+                draft.weekdayOrder,
+                normalizeForMatch(draft.subject),
+                draft.startTime,
+                draft.endTime,
+                normalizeForMatch(draft.room),
+            ).joinToString("|")
         }
 
         // Guard against random photos containing unrelated text (no headers, no explicit time/period/room signals).
@@ -366,20 +396,98 @@ object OcrGridParser {
         imageWidth: Int,
         imageHeight: Int,
         includeSunday: Boolean,
-    ): Map<Int, Int> {
-        val maxHeaderY = (imageHeight * 0.25f).toInt()
-        val minHeaderX = (imageWidth * 0.11f).toInt()
-        val found = mutableMapOf<Int, Int>()
-        blocks
-            .filter { it.bounds.centerY <= maxHeaderY && it.bounds.centerX >= minHeaderX }
-            .sortedBy { it.bounds.centerY }
-            .forEach { block ->
-                val day = matchWeekdayHeader(block.text, includeSunday)
-                if (day != null && day !in found) {
-                    found[day] = block.bounds.centerX
-                }
+    ): Map<Int, Int> = detectWeekdayHeaderBand(blocks, imageWidth, imageHeight, includeSunday).columns
+
+    private fun detectWeekdayHeaderBand(
+        blocks: List<OcrTextBlock>,
+        imageWidth: Int,
+        imageHeight: Int,
+        includeSunday: Boolean,
+    ): WeekdayHeaderDetection {
+        val maxHeaderY = (imageHeight * 0.70f).toInt()
+        val minHeaderX = (imageWidth * 0.08f).toInt()
+        val tolerance = maxOf(16, (imageHeight * 0.025f).toInt())
+        val candidates = blocks.mapNotNull { block ->
+            val day = matchWeekdayHeader(block.text, includeSunday) ?: return@mapNotNull null
+            if (block.bounds.centerY > maxHeaderY || block.bounds.centerX < minHeaderX) return@mapNotNull null
+            block to day
+        }.sortedBy { it.first.bounds.centerY }
+
+        val band = candidates.map { (anchor, _) ->
+            candidates.filter { (block, _) -> abs(block.bounds.centerY - anchor.bounds.centerY) <= tolerance }
+                .distinctBy { it.second }
+                .let { matching -> anchor to matching }
+        }.maxWithOrNull(
+            compareBy<Pair<OcrTextBlock, List<Pair<OcrTextBlock, Int>>>> { it.second.size }
+                .thenBy { -it.first.bounds.centerY },
+        ) ?: return WeekdayHeaderDetection(emptyMap(), emptySet(), 0, 0)
+
+        if (band.second.size < 2) return WeekdayHeaderDetection(emptyMap(), emptySet(), 0, 0)
+        val selectedBlocks = band.second.map { it.first }
+        val centerY = selectedBlocks.map { it.bounds.centerY }.sorted()[selectedBlocks.size / 2]
+        val alignedBlocks = candidates
+            .filter { (block, _) -> abs(block.bounds.centerY - centerY) <= tolerance }
+            .map { it.first }
+            .toSet()
+        val columns = candidates
+            .filter { (block, _) -> block in alignedBlocks }
+            .groupBy { it.second }
+            .mapValues { (_, entries) -> entries.minBy { abs(it.first.bounds.centerY - centerY) }.first.bounds.centerX }
+
+        return WeekdayHeaderDetection(
+            columns = columns,
+            blocks = alignedBlocks,
+            top = alignedBlocks.minOf { it.bounds.top },
+            bottom = alignedBlocks.maxOf { it.bounds.bottom },
+        )
+    }
+
+    private fun inferColumnBounds(
+        columns: Map<Int, Int>,
+        imageWidth: Int,
+        verticalGridLines: List<Int>,
+    ): Pair<Int, Int>? {
+        val points = columns.entries.sortedBy { it.key }
+        if (points.size < 2) return null
+        val steps = points.zipWithNext().mapNotNull { (left, right) ->
+            val dayDelta = right.key - left.key
+            if (dayDelta <= 0) null else (right.value - left.value).toFloat() / dayDelta
+        }.filter { it > 0f }
+        if (steps.isEmpty()) return null
+        val step = steps.sorted()[steps.size / 2]
+        val offsets = points.map { it.value - it.key * step }.sorted()
+        val offset = offsets[offsets.size / 2]
+        // Bound the detected weekday span itself. Some school portals show only weekdays even
+        // when the app supports Sunday, so extending by `columnCount` would admit site chrome.
+        val firstDay = points.first().key
+        val lastDay = points.last().key
+        val expectedLeft = (offset + (firstDay - 0.52f) * step).toInt()
+        val expectedRight = (offset + (lastDay + 0.52f) * step).toInt()
+        val leftRule = verticalGridLines.minByOrNull { abs(it - expectedLeft) }
+            ?.takeIf { abs(it - expectedLeft) <= step * 0.30f }
+        val rightRule = verticalGridLines.minByOrNull { abs(it - expectedRight) }
+            ?.takeIf { abs(it - expectedRight) <= step * 0.30f }
+        val left = (leftRule ?: expectedLeft).coerceIn(0, (imageWidth - 1).coerceAtLeast(0))
+        val right = (rightRule ?: expectedRight).coerceIn(left + 1, imageWidth)
+        return left to right
+    }
+
+    private fun deduplicateBlocks(blocks: List<OcrTextBlock>): List<OcrTextBlock> {
+        val unique = mutableListOf<OcrTextBlock>()
+        blocks.forEach { candidate ->
+            val normalized = normalizeForMatch(candidate.text)
+            val duplicateIndex = unique.indexOfFirst { current ->
+                if (normalizeForMatch(current.text) != normalized) return@indexOfFirst false
+                val overlapWidth = (minOf(current.bounds.right, candidate.bounds.right) -
+                    maxOf(current.bounds.left, candidate.bounds.left)).coerceAtLeast(0)
+                val overlapHeight = (minOf(current.bounds.bottom, candidate.bounds.bottom) -
+                    maxOf(current.bounds.top, candidate.bounds.top)).coerceAtLeast(0)
+                val smallerArea = minOf(current.bounds.width * current.bounds.height, candidate.bounds.width * candidate.bounds.height)
+                smallerArea > 0 && overlapWidth * overlapHeight >= smallerArea * 0.55f
             }
-        return found
+            if (duplicateIndex < 0) unique.add(candidate)
+        }
+        return unique
     }
 
     internal fun detectPeriodRows(
@@ -404,6 +512,8 @@ object OcrGridParser {
 
     internal fun matchWeekdayHeader(raw: String, includeSunday: Boolean): Int? {
         val n = normalizeForMatch(raw)
+            .replace(Regex("\\s*\\(?\\s*\\d{1,2}[./-]\\d{1,2}(?:[./-]\\d{2,4})?\\s*\\)?$"), "")
+            .trim()
         if (n.length > 16) return null
         return when {
             n in setOf("t2", "thu 2", "thu hai", "mon", "monday", "2") -> 0
@@ -439,14 +549,19 @@ object OcrGridParser {
     ): Pair<Int?, Boolean> {
         if (usedAutoHeaders && detectedColumns.isNotEmpty()) {
             val closest = detectedColumns.minByOrNull { abs(it.value - centerX) } ?: return null to true
-            val sortedX = detectedColumns.values.sorted()
-            val avgColWidth = if (sortedX.size >= 2) {
-                (sortedX.last() - sortedX.first()).toFloat() / (sortedX.size - 1).coerceAtLeast(1)
-            } else {
+            val ordered = detectedColumns.entries.sortedBy { it.key }
+            val columnStep = ordered.zipWithNext().mapNotNull { (left, right) ->
+                val dayDelta = right.key - left.key
+                if (dayDelta <= 0) null else (right.value - left.value).toFloat() / dayDelta
+            }.filter { it > 0f }.sorted().let { steps ->
+                steps.getOrNull(steps.size / 2)
+            } ?: run {
                 (bodyRight - bodyLeft).toFloat() / config.columnCount.coerceAtLeast(1)
             }
             val distance = abs(closest.value - centerX)
-            val uncertain = distance > avgColWidth * 0.65f
+            // Text centered near the boundary between two days is retained in the draft,
+            // but explicitly marked so it is reviewed before import.
+            val uncertain = distance > columnStep * 0.42f
             return closest.key to uncertain
         }
 
@@ -473,11 +588,23 @@ object OcrGridParser {
     }
 
     internal fun extractTimeRange(raw: String): Pair<String, String>? {
-        val m = TIME_RANGE_REGEX.find(normalizeForMatch(raw)) ?: return null
-        val h1 = m.groupValues[1].toIntOrNull() ?: return null
-        val m1 = m.groupValues[2].toIntOrNull() ?: return null
-        val h2 = m.groupValues[3].toIntOrNull() ?: return null
-        val m2 = m.groupValues[4].toIntOrNull() ?: return null
+        val normalized = normalizeForMatch(raw)
+        val range = TIME_RANGE_REGEX.find(normalized)
+        val (h1, m1, h2, m2) = if (range != null) {
+            listOf(
+                range.groupValues[1].toIntOrNull(),
+                range.groupValues[2].toIntOrNull(),
+                range.groupValues[3].toIntOrNull(),
+                range.groupValues[4].toIntOrNull(),
+            )
+        } else {
+            val tokens = TIME_TOKEN_REGEX.findAll(normalized).take(2).map { match ->
+                match.groupValues[1].toIntOrNull() to match.groupValues[2].toIntOrNull()
+            }.toList()
+            if (tokens.size != 2) return null
+            listOf(tokens[0].first, tokens[0].second, tokens[1].first, tokens[1].second)
+        }
+        if (h1 == null || m1 == null || h2 == null || m2 == null) return null
         if (h1 !in 0..23 || m1 !in 0..59 || h2 !in 0..23 || m2 !in 0..59) return null
         val start = String.format(Locale.US, "%02d:%02d", h1, m1)
         val end = String.format(Locale.US, "%02d:%02d", h2, m2)
@@ -568,21 +695,11 @@ object OcrGridParser {
     }
 
     private fun cleanSubjectName(raw: String, room: String): String {
-        val candidateLines = raw.lines()
+        val joined = raw.lines()
             .map { it.trim() }
             .filter { it.isNotBlank() }
-            .filterNot { line ->
-                val norm = normalizeForMatch(line)
-                val onlyTime = TIME_RANGE_REGEX.matches(norm)
-                val onlyPeriod = PERIOD_RANGE_REGEX.matches(norm)
-                val onlyRoom = room.isNotBlank() && norm.replace(" ", "").equals(room.lowercase(Locale.ROOT).replace(" ", ""), ignoreCase = true) ||
-                    norm.startsWith("p.") && norm.length <= 12 ||
-                    norm.startsWith("phong ") && norm.length <= 16
-                val onlyParity = norm in setOf("tuan le", "tuan chan", "le", "chan", "odd", "even", "(l)", "(c)")
-                onlyTime || onlyPeriod || onlyRoom || onlyParity
-            }
-
-        val joined = candidateLines.firstOrNull().orEmpty()
+            .filterNot { line -> isScheduleMetadataLine(line, room) }
+            .joinToString(" ")
         return joined
             .replace(TIME_RANGE_REGEX, "")
             .replace(PERIOD_RANGE_REGEX, "")
@@ -601,10 +718,44 @@ object OcrGridParser {
         // OCR often returns room and week labels as separate blocks below the subject.
         val metadataOnly = TIME_RANGE_REGEX.matches(normalized) ||
             PERIOD_RANGE_REGEX.matches(normalized) ||
-            ROOM_REGEX.matches(normalized) ||
+            ROOM_REGEX.containsMatchIn(normalized) ||
+            extractRoom(firstLine).isNotBlank() ||
             COMPACT_ROOM_ONLY_REGEX.matches(firstLine.uppercase(Locale.ROOT)) ||
+            COURSE_CODE_ONLY_REGEX.matches(firstLine) ||
+            normalized.startsWith("nhom:") ||
+            normalized.startsWith("nhom ") ||
+            normalized.startsWith("gv:") ||
+            normalized.startsWith("gv ") ||
+            normalized.startsWith("giang vien ") ||
+            normalized.startsWith("lop ") ||
+            normalized.startsWith("ma lop ") ||
+            normalized.startsWith("ma hoc phan ") ||
+            normalized.startsWith("co so ") ||
             normalized in setOf("tuan le", "tuan chan", "le", "chan", "odd", "even", "(l)", "(c)")
         return existingHasScheduleDetail && firstLine.length >= 6 && !metadataOnly
+    }
+
+    private fun isScheduleMetadataLine(line: String, room: String): Boolean {
+        val normalized = normalizeForMatch(line)
+        val compact = normalized.replace(" ", "")
+        val roomCompact = room.lowercase(Locale.ROOT).replace(" ", "")
+        return TIME_RANGE_REGEX.containsMatchIn(normalized) ||
+            PERIOD_RANGE_REGEX.matches(normalized) ||
+            extractRoom(line).isNotBlank() ||
+            (roomCompact.isNotBlank() && compact == roomCompact) ||
+            normalized.startsWith("phong ") ||
+            normalized.startsWith("p.") ||
+            COURSE_CODE_ONLY_REGEX.matches(line) ||
+            normalized.startsWith("nhom:") ||
+            normalized.startsWith("nhom ") ||
+            normalized.startsWith("gv:") ||
+            normalized.startsWith("gv ") ||
+            normalized.startsWith("giang vien ") ||
+            normalized.startsWith("lop ") ||
+            normalized.startsWith("ma lop ") ||
+            normalized.startsWith("ma hoc phan ") ||
+            normalized.startsWith("co so ") ||
+            normalized in setOf("tuan le", "tuan chan", "le", "chan", "odd", "even", "(l)", "(c)")
     }
     private fun isNoiseOnly(raw: String): Boolean {
         val stripped = raw.replace(Regex("[^\\p{L}\\p{N}]"), "")
