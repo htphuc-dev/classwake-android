@@ -37,6 +37,10 @@ Lịch học mỗi tuần một khác, đặt báo thức tay dễ quên. ClassW
 
 Ảnh minh họa dùng dữ liệu thử trên máy ảo.
 
+## Video chạy thử
+
+Xem [video chạy thử ClassWake (WEBM)](docs/images/Screen_recording_20261230_234820.webm) để thấy luồng app trên máy ảo.
+
 ## Cài đặt
 
 Tải APK tại mục [Releases](https://github.com/htphuc-dev/classwake-android/releases). Yêu cầu Android 7.0 trở lên.
