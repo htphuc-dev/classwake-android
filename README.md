@@ -59,13 +59,85 @@ Xem [PRIVACY.md](PRIVACY.md). Việc nhận diện ảnh chạy trên thiết b�
 
 Dự án dùng Kotlin, Jetpack Compose, Room và ML Kit Text Recognition.
 
-Build APK debug và chạy unit test trên Windows:
+### Yêu cầu môi trường
 
-    .\gradlew.bat assembleDebug testDebugUnitTest
+- Git để lấy mã nguồn.
+- JDK 21. Khi dùng Android Studio, chọn JDK 21 tại **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
+- Android Studio tương thích với Android Gradle Plugin 9.1.1 và Gradle 9.3.1.
+- Android SDK Platform 37 để build. Android ảo hoặc điện thoại chạy API 24 trở lên để cài và chạy app.
+- Gradle Wrapper có sẵn trong repo và tự tải Gradle 9.3.1 ở lần chạy đầu tiên.
 
-APK debug được tạo tại app/build/outputs/apk/debug/app-debug.apk.
+Kiểm tra Git và Java trong terminal:
 
-Đọc thêm [hướng dẫn phát triển](docs/development.md), [kiến trúc](docs/architecture.md) và [hướng dẫn sử dụng](docs/user-guide.md). GitHub Actions tự build và chạy unit test khi có push hoặc pull request.
+```text
+git --version
+java -version
+```
+
+### Lấy mã nguồn
+
+```bash
+git clone https://github.com/htphuc-dev/classwake-android.git
+cd classwake-android
+```
+
+### Mở và chạy bằng Android Studio
+
+1. Chọn **Open** và mở thư mục gốc `classwake-android` vừa clone.
+2. Chờ Gradle Sync hoàn tất. Nếu Android Studio yêu cầu SDK Platform 37, cài trong **Tools → SDK Manager → SDK Platforms**.
+3. Chọn thiết bị ảo API 24 trở lên hoặc kết nối điện thoại Android đã bật USB debugging.
+4. Chọn cấu hình `app`, rồi bấm **Run** để cài và chạy ứng dụng.
+
+Android Studio tạo hoặc cập nhật `local.properties` theo đường dẫn SDK trên máy. File này là cấu hình cục bộ và không cần commit.
+
+### Build APK và chạy test bằng terminal
+
+Windows PowerShell:
+
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest
+```
+
+macOS hoặc Linux:
+
+```bash
+./gradlew assembleDebug testDebugUnitTest
+```
+
+Lệnh build riêng APK là `assembleDebug`; lệnh chạy unit test là `testDebugUnitTest`. APK debug nằm tại `app/build/outputs/apk/debug/app-debug.apk`. Android SDK Platform 37 cần được cài trước; khi build từ terminal, đặt `ANDROID_HOME` trỏ tới thư mục Android SDK nếu Gradle không tự tìm thấy SDK.
+
+### Tài liệu trong `docs/`
+
+**Đặc tả và thiết kế**
+
+- [requirements.md](docs/requirements.md) — yêu cầu và phạm vi chức năng.
+- [screens-and-flows.md](docs/screens-and-flows.md) — màn hình và luồng sử dụng.
+- [business-rules.md](docs/business-rules.md) — quy tắc nghiệp vụ.
+- [weekly-timetable-rules.md](docs/weekly-timetable-rules.md) — quy tắc lịch tuần, học bù và ngày nghỉ.
+- [system-behavior.md](docs/system-behavior.md) — hành vi báo thức, nhắc lịch và hệ thống.
+- [data-model.md](docs/data-model.md) — mô hình dữ liệu và Room.
+- [architecture.md](docs/architecture.md) — kiến trúc và quan hệ giữa các thành phần.
+- [implementation-plan.md](docs/implementation-plan.md) — kế hoạch triển khai.
+
+**Phát triển và kiểm chứng**
+
+- [development.md](docs/development.md) — môi trường, build và cấu trúc mã nguồn.
+- [testing-plan.md](docs/testing-plan.md) — kế hoạch kiểm thử.
+- [manual-test-guide.md](docs/manual-test-guide.md) — hướng dẫn kiểm thử thủ công.
+- [verification.md](docs/verification.md) — kết quả và ghi chú xác minh.
+
+**Prompt AI Studio**
+
+- [ai-prompt.md](docs/ai-prompt.md) — tổng hợp prompt và yêu cầu.
+- [scaffold-prompt.md](docs/scaffold-prompt.md) — prompt khởi tạo ứng dụng.
+- [ai-studio-prompts.md](docs/ai-studio-prompts.md) — các prompt đã gửi AI Studio.
+
+**Hướng dẫn và quyền riêng tư**
+
+- [user-guide.md](docs/user-guide.md) — hướng dẫn sử dụng ClassWake.
+- [privacy-policy.md](docs/privacy-policy.md) — nội dung quyền riêng tư.
+
+GitHub Actions tự build APK và chạy unit test khi có push hoặc pull request vào `main`.
 
 ## Lộ trình
 
