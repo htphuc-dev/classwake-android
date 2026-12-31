@@ -17,7 +17,8 @@
 <p align="center">
   <a href="#tính-năng">Tính năng</a> ·
   <a href="#cài-đặt">Cài đặt</a> ·
-  <a href="#quyền-riêng-tư">Quyền riêng tư</a>
+  <a href="#quyền-riêng-tư">Quyền riêng tư</a> ·
+  <a href="nhatky.md">Nhật ký thực hiện</a>
 </p>
 
 ## Vì sao cần ClassWake?
@@ -43,7 +44,7 @@ Xem [video chạy thử ClassWake (WEBM)](docs/images/Screen_recording_20261230_
 
 ## Cài đặt
 
-Tải APK tại mục [Releases](https://github.com/htphuc-dev/classwake-android/releases). Yêu cầu Android 7.0 trở lên.
+Yêu cầu Android 7.0 trở lên. Hiện mục [Releases](https://github.com/htphuc-dev/classwake-android/releases) chưa có APK đính kèm; có thể tự build APK debug theo hướng dẫn bên dưới.
 
 ## Giới hạn hiện tại
 
@@ -74,7 +75,9 @@ APK debug được tạo tại app/build/outputs/apk/debug/app-debug.apk.
 ## Liên hệ · Giấy phép MIT
 
 - **Tác giả:** Hoàng Trường Phúc-K235480106055
+- **Lớp:** 59KMT
 - **Gmail:** [gdphuc3999@gmail.com](mailto:gdphuc3999@gmail.com)
+
 **Góp ý / báo lỗi:** [GitHub Issues](https://github.com/htphuc-dev/classwake-android/issues)
 
 Dự án dùng giấy phép [MIT](LICENSE).

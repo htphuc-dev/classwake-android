@@ -1,5 +1,51 @@
 # Nhật ký thực hiện ClassWake
 
+## Đối chiếu các bước trong đề bài
+
+### Bước 1 — Ý tưởng và prompt
+
+Ý tưởng là chuyển thời khóa biểu thành lịch học và báo thức cá nhân. Prompt, yêu cầu và các bản tinh chỉnh được lưu trong [prompt tổng hợp](docs/ai-prompt.md), [prompt khởi tạo](docs/scaffold-prompt.md) và [nhật ký prompt gửi AI Studio](docs/ai-studio-prompts.md). Ảnh chụp cuộc trao đổi ban đầu với công cụ AI chưa được lưu vào repo.
+
+### Bước 2 — Sinh ứng dụng bằng Google AI Studio và đưa mã nguồn lên GitHub
+
+AI Studio được dùng để tạo và cập nhật ứng dụng Kotlin/Jetpack Compose. Ảnh dưới đây ghi lại AI Studio cùng bản xem trước ClassWake. Ảnh GitHub kế tiếp ghi lại commit trên nhánh `main`; tại thời điểm chụp, kiểm tra CI còn báo lỗi ở hai UI test About/Privacy.
+
+![Google AI Studio và bản xem trước ClassWake](docs/images/ai-studio-preview.png)
+
+![Commit trên GitHub và trạng thái CI tại thời điểm chụp](docs/images/github-commit-ci.png)
+
+### Bước 3 — Mở project và build bằng Android Studio
+
+Ảnh Android Studio cho thấy project ClassWake, máy ảo Medium Phone API 37 và kết quả `BUILD SUCCESSFUL`.
+
+![Android Studio build thành công và máy ảo đang chạy app](docs/images/android-studio-build.png)
+
+### Bước 4 — Chạy thử ứng dụng
+
+Các ảnh giao diện và video chạy thử được lưu trong `docs/images`. Video ghi lại luồng app trên máy ảo; các ảnh dưới đây minh họa một số màn hình chính.
+
+![Trang chủ ClassWake](docs/images/home.png)
+
+![Lịch học](docs/images/schedule.png)
+
+![Bản nháp nhập thời khóa biểu bằng OCR](docs/images/ocr-draft.png)
+
+![Báo thức](docs/images/alarms.png)
+
+![Chuông reo trên máy ảo](docs/images/alarm-real-trigger.png)
+
+![Thông báo nhắc lịch](docs/images/reminder-delivered.png)
+
+Video: [chạy thử ClassWake trên máy ảo](docs/images/Screen_recording_20261230_234820.webm).
+
+### Minh chứng còn cần bổ sung
+
+- Ảnh cuộc trao đổi để chốt ý tưởng và prompt cuối cùng.
+- Ảnh AI Studio ở bước xem hoặc tải mã nguồn, và thao tác push lên GitHub nếu muốn chứng minh rõ từng thao tác đó.
+- Ảnh Android Studio lúc clone/pull project. Ảnh hiện có chứng minh được build thành công và app chạy trên máy ảo, nhưng không ghi lại bước clone.
+
+Các ảnh đã có dùng đường dẫn tương đối từ repo, đúng cách đề bài yêu cầu.
+
 ## Giai đoạn 1 — Lên ý tưởng và thiết kế
 
 Chọn ý tưởng chuyển ảnh thời khóa biểu thành báo thức cá nhân hóa. Qua trao đổi với AI, bổ sung cách tính giờ thức dậy, nhiệm vụ tắt chuông, nhắc lịch tối, nhắc tuần mới và tự áp dụng ngày nghỉ khi có dữ liệu.
@@ -24,13 +70,13 @@ Chọn ý tưởng chuyển ảnh thời khóa biểu thành báo thức cá nh�
 
 ![Cài đặt](docs/images/settings.png)
 
-### Giới hạn hiện tại
+### Giới hạn ở thời điểm giai đoạn 2
 
-Dữ liệu và báo thức là bản xem trước. Chưa triển khai OCR, báo thức hệ thống, ngày nghỉ tự động và thông báo. Cần bổ sung ảnh chụp AI Studio và Android Studio khi thu thập minh chứng nộp bài.
+Ở thời điểm này, dữ liệu và báo thức mới là bản xem trước; OCR, báo thức hệ thống, ngày nghỉ tự động và thông báo chưa được triển khai. Các giai đoạn sau ghi lại quá trình bổ sung các tính năng đó.
 
-## Các bước tiếp theo
+## Kế hoạch ban đầu
 
-Triển khai lịch học, OCR, báo thức và nhắc lịch theo [kế hoạch](docs/implementation-plan.md). Ghi kết quả kiểm thử thực tế sau mỗi giai đoạn.
+Kế hoạch khởi đầu là triển khai lịch học, OCR, báo thức và nhắc lịch theo [implementation plan](docs/implementation-plan.md), rồi ghi kết quả kiểm thử sau mỗi giai đoạn. Các mục này đã được triển khai từng phần ở các giai đoạn tiếp theo.
 
 ## Giai đoạn 3 — Lưu và xử lý thời khóa biểu
 
@@ -44,7 +90,7 @@ Xem [hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md). Báo t
 
 Google AI Studio tạo bộ tính giờ, tùy chọn bật/tắt theo ngày hoặc học kỳ, AlarmManager, giao diện chuông, thử thách và báo lại. Bổ sung kiểm tra buổi còn hợp lệ trước khi reo và lịch làm mới định kỳ cho phạm vi đặt chuông 21 ngày.
 
-Đã chạy `assembleDebug testDebugUnitTest` thành công với 16 kiểm thử, 0 lỗi. Đã cài bản cập nhật trên máy ảo và mở màn hình báo thức, thử giao diện chuông. Màn thử là bản xem trước giao diện. Việc reo thực tế khi khóa màn hình, sau khởi động lại và khi thiết bị tiết kiệm pin cần được kiểm tra thêm trên thiết bị.
+Ở thời điểm này, đã chạy `assembleDebug testDebugUnitTest` thành công với 16 kiểm thử, 0 lỗi. Đã cài bản cập nhật trên máy ảo và mở màn hình báo thức, thử giao diện chuông. Màn thử là bản xem trước giao diện. Việc reo thực tế khi khóa màn hình, sau khởi động lại và khi thiết bị tiết kiệm pin cần được kiểm tra thêm trên thiết bị.
 
 Ảnh minh chứng
 
@@ -58,7 +104,7 @@ Google AI Studio tạo bộ tính giờ, tùy chọn bật/tắt theo ngày ho�
 
 Google AI Studio triển khai chọn ảnh, đọc chữ và tọa độ bằng ML Kit trên thiết bị, bộ phân tích lưới và màn chỉnh bản nháp. Bản nháp cần được xác nhận trước khi lưu vào Room. Có thể cấu hình bảng tiết, vùng lưới và quy tắc tuần.
 
-Đã chạy `assembleDebug testDebugUnitTest` thành công với 24 kiểm thử, 0 lỗi. Mẫu lưới và bảng giờ hiện là cấu hình minh họa, chưa được đối chiếu với ảnh thời khóa biểu thật của trường.
+Ở thời điểm này, đã chạy `assembleDebug testDebugUnitTest` thành công với 24 kiểm thử, 0 lỗi. Mẫu lưới và bảng giờ là cấu hình minh họa, chưa được đối chiếu với ảnh thời khóa biểu thật của trường.
 
 Trên máy ảo, đã cấp quyền báo thức và thông báo, đặt một chuông thử, khóa màn hình và xác nhận giao diện reo xuất hiện. Nút báo lại đã đăng ký chuông mới với Android.
 
@@ -70,7 +116,7 @@ Các yêu cầu đã gửi bằng tiếng Việt được lưu tại [prompt AI 
 
 Đã tích hợp nhắc tối, nhắc Chủ nhật, danh sách đồ theo môn và tổng quan tuần sau. Thông báo sử dụng WorkManager và có thể đến muộn khi Android hạn chế chạy nền.
 
-Bản dựng và 36 kiểm thử đạt. Trên máy ảo API 37, đã đặt nhắc thử lúc 14:16, nhận thông báo và chạm để mở đúng lịch ngày mai. Ảnh mẫu được ML Kit đọc thành hai môn sau khi sửa lỗi ghép dòng phòng và tuần. Mẫu trường thật chưa được cung cấp để đối chiếu.
+Ở thời điểm này, bản dựng và 36 kiểm thử đạt. Trên máy ảo API 37, đã đặt nhắc thử lúc 14:16, nhận thông báo và chạm để mở đúng lịch ngày mai. Ảnh mẫu được ML Kit đọc thành hai môn sau khi sửa lỗi ghép dòng phòng và tuần. Mẫu trường thật chưa được cung cấp để đối chiếu.
 
 ![Bản nháp OCR](docs/images/ocr-draft.png)
 
@@ -79,10 +125,14 @@ Bản dựng và 36 kiểm thử đạt. Trên máy ảo API 37, đã đặt nh�
 ![Tổng quan tuần sau](docs/images/next-week.png)
 ## Giai đoạn 7 — Rà soát và hoàn thiện
 
-AI Studio đã sửa việc lưu danh sách đồ rỗng và kiểm tra lại giờ của nhắc gộp khi cấu hình thay đổi. Đã bổ sung kiểm thử hồi quy. Kết quả cuối có 39 kiểm thử đạt, 0 lỗi, 0 bỏ qua trước lần dựng xác nhận cuối.
+AI Studio đã sửa việc lưu danh sách đồ rỗng và kiểm tra lại giờ của nhắc gộp khi cấu hình thay đổi. Đã bổ sung kiểm thử hồi quy. Ở lần xác nhận khi đó có 39 kiểm thử đạt, 0 lỗi, 0 bỏ qua.
 
 Trên máy ảo đã kiểm tra nhận ảnh minh họa, sửa và xác nhận lưu vào Room, sau đó xóa mục thử. Đã nhận thông báo nhắc tối và chạm mở lịch ngày mai. Đã thử chuông khi khóa màn hình và báo lại. Đã tắt báo thức tự động trên máy ảo sau thử nghiệm để tránh chuông từ lịch mẫu.
 
 Ảnh trường thật chưa có. Chưa xác nhận trên điện thoại thật, sau khởi động lại và trong chế độ tiết kiệm pin. Nhắc qua WorkManager có thể trễ. Ngày học gốc của buổi học bù hiện dùng làm ghi chú, cần nhập ngày nghỉ hoặc tắt buổi gốc nếu muốn hủy chuông tương ứng.
+
+### Trạng thái kiểm tra mới nhất
+
+CI trên GitHub cho commit `811cd07` đã build được APK nhưng bước `testDebugUnitTest` còn đỏ: 49 test chạy, 2 UI test About/Privacy thất bại. Vì vậy con số 39 test đạt ở trên là kết quả lịch sử trước khi thêm hai UI test này, không phải kết quả CI mới nhất. Hiện mục Releases chưa có APK đính kèm.
 
 Hướng dẫn kiểm tra nằm tại [hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md).
