@@ -435,7 +435,7 @@
     <string name="about_feedback_button">Góp ý / báo lỗi trên GitHub</string>
     <string name="about_open_link_error">Không mở được trình duyệt để truy cập liên kết.</string>
     <string name="about_contact_title">Nhà phát triển &amp; liên hệ</string>
-    <string name="about_contact_body">Dự án ClassWake được quản lý trên kho GitHub công khai (htphuc-dev/classwake-android). Email liên hệ trực tiếp chưa được cấu hình trong bản này; vui lòng gửi góp ý hoặc báo lỗi qua GitHub Issues bên dưới.</string>
+    <string name="about_contact_body">Tác giả: Hoàng Trường Phúc-K235480106055. Gmail: gdphuc3999@gmail.com. Góp ý hoặc báo lỗi: GitHub Issues (htphuc-dev/classwake-android).</string>
     <string name="about_guide_title">Hướng dẫn nhanh</string>
     <string name="about_guide_body">1. Vào mục Lịch học → Nhập từ ảnh để chọn ảnh thời khóa biểu qua trình chọn ảnh Android.\n2. Kiểm tra kỹ bản nháp (môn, thứ, giờ, phòng, cơ sở, quy tắc tuần) và sửa nếu cần trước khi bấm xác nhận lưu.\n3. Khi được hỏi, cấp quyền Thông báo, Báo thức chính xác (và hiển thị toàn màn hình trên Android 14+ nếu hệ thống yêu cầu) để chuông và nhắc lịch hoạt động đầy đủ.</string>
     <string name="about_warnings_title">Lưu ý quan trọng</string>
@@ -443,7 +443,7 @@
     <string name="about_licenses_title">Giấy phép mã nguồn mở &amp; thư viện</string>
     <string name="about_licenses_body">• ClassWake: Giấy phép MIT (tham khảo kho GitHub của dự án).\n• Phông chữ Be Vietnam Pro và JetBrains Mono: SIL Open Font License 1.1.\n• AndroidX &amp; Jetpack Compose (Core, Activity, Compose, Lifecycle, Navigation, Room, WorkManager, ExifInterface): Apache License 2.0.\n• Kotlin Coroutines: Apache License 2.0.\n• Coil Compose (2.7.0): Apache License 2.0.\n• Google ML Kit Text Recognition (16.0.1): Điều khoản dịch vụ Google ML Kit (SDK độc quyền, không phải mã nguồn mở).</string>
     <string name="privacy_draft_notice">Bản nháp trong ứng dụng — chưa công bố công khai và chưa xác nhận sẵn sàng phát hành trên Google Play.</string>
-    <string name="privacy_updated_label">Ngày cập nhật: [Chủ dự án cần điền ngày cập nhật trước khi phát hành]</string>
+    <string name="privacy_updated_label">Ngày cập nhật: 31/12/2026</string>
     <string name="privacy_section_images_title">1. Ảnh thời khóa biểu &amp; OCR</string>
     <string name="privacy_section_images_body">Ảnh được chọn bằng trình chọn ảnh hệ thống Android (không yêu cầu quyền đọc toàn bộ thư viện ảnh). Ảnh chỉ được giải mã tạm trong bộ nhớ RAM để xem trước và nhận diện chữ trên thiết bị; ứng dụng không lưu ảnh xuống bộ nhớ máy, không ghi vào cơ sở dữ liệu và không tải ảnh lên máy chủ riêng. Ảnh xem trước được giải phóng khi rời màn hình nhập ảnh.</string>
     <string name="privacy_section_storage_title">2. Dữ liệu cục bộ &amp; mục đích sử dụng</string>
@@ -459,7 +459,7 @@
     <string name="privacy_section_delete_title">7. Xóa dữ liệu &amp; gỡ cài đặt</string>
     <string name="privacy_section_delete_body">Nút “Xóa lịch học” trong Cài đặt xóa môn học, ngày nghỉ, lịch học bù, tùy chỉnh báo thức và buổi đã tắt, đồng thời hủy báo thức đã đặt và đồng bộ lại nhắc lịch. Thao tác này hiện không xóa cơ sở, học kỳ, hồ sơ thức dậy, cấu hình nhắc lịch, danh sách đồ cần mang hoặc SharedPreferences. Gỡ cài đặt hoặc xóa dữ liệu ứng dụng sẽ xóa dữ liệu cục bộ trên máy, nhưng bản sao lưu Android có thể vẫn còn tùy cài đặt hệ thống.</string>
     <string name="privacy_section_contact_title">8. Liên hệ</string>
-    <string name="privacy_section_contact_body">Chưa có email liên hệ trực tiếp được cấu hình trong ứng dụng. Bạn có thể gửi góp ý hoặc câu hỏi qua GitHub Issues bên dưới.\nEmail dự kiến: [Chủ dự án cần bổ sung trước khi phát hành]</string>
+    <string name="privacy_section_contact_body">Chủ ứng dụng: Hoàng Trường Phúc-K235480106055. Gmail: gdphuc3999@gmail.com. Góp ý hoặc câu hỏi: GitHub Issues (htphuc-dev/classwake-android).</string>
 <string name="ringing_notification_title">Dậy đi học! %1$s</string><string name="ringing_view_session">Xem lịch cả buổi</string><string name="ringing_session_title">Lịch học trong buổi</string>
     <string name="import_date_title">Khoảng ngày áp dụng</string>
     <string name="import_date_help">Mặc định là một tuần. Nếu ảnh chỉ có lịch vài ngày, hãy chọn ngày bắt đầu và số ngày tương ứng.</string>

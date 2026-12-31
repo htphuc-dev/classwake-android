@@ -1,68 +1,76 @@
-# ClassWake
+<p align="center">
+  <img src="docs/images/logo.png" width="120" alt="Logo ClassWake">
+</p>
 
-Ứng dụng Android dành cho sinh viên, hướng tới chuyển ảnh thời khóa biểu thành lịch báo thức cá nhân hóa.
+<h1 align="center">ClassWake</h1>
+<p align="center">Biến ảnh thời khóa biểu thành báo thức đi học</p>
 
-## Trạng thái
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+">
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
+  <img src="https://img.shields.io/badge/version-0.1.0-blue" alt="Phiên bản 0.1.0">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
+  <a href="https://github.com/htphuc-dev/classwake-android/actions/workflows/android-ci.yml"><img src="https://github.com/htphuc-dev/classwake-android/actions/workflows/android-ci.yml/badge.svg?branch=main" alt="Android CI"></a>
+</p>
 
-Ứng dụng Android lưu lịch bằng Room, gom buổi học và tính báo thức theo thời gian chuẩn bị, di chuyển và dự phòng. Có báo thức hệ thống, báo lại, thử thách, ngày nghỉ và học bù. Nhập ảnh bằng ML Kit có bước sửa và xác nhận bản nháp. Nhắc tối và nhắc kiểm tra tuần mới có thể đổi giờ hoặc tắt.
+<p align="center">
+  <a href="#tính-năng">Tính năng</a> ·
+  <a href="#cài-đặt">Cài đặt</a> ·
+  <a href="#quyền-riêng-tư">Quyền riêng tư</a>
+</p>
 
-Bộ phân tích ảnh đang dùng cấu hình minh họa. Cần đối chiếu với ảnh thật của trường trước khi xem cấu hình mặc định là đã xác nhận. Nhắc lịch chạy qua WorkManager và có thể trễ theo giới hạn của Android.
+## Vì sao cần ClassWake?
 
-## Ảnh chạy thử
+Lịch học mỗi tuần một khác, đặt báo thức tay dễ quên. ClassWake giúp chuyển thời khóa biểu thành lịch học và giờ thức dậy phù hợp với thời gian chuẩn bị, đi đường và dự phòng.
 
-| Nhập ảnh mẫu | Thông báo nhắc tối |
-|---|---|
-| ![Bản nháp OCR](docs/images/ocr-draft.png) | ![Nhắc tối](docs/images/reminder-delivered.png) |
+## Tính năng
 
-| Tổng quan tuần sau | Chuông thực tế |
-|---|---|
-| ![Tổng quan tuần](docs/images/next-week.png) | ![Chuông thực tế](docs/images/alarm-real-trigger.png) |
+- Nhập lịch từ ảnh, xem và chỉnh bản nháp trước khi lưu
+- Tính giờ dậy theo thời gian chuẩn bị, di chuyển và dự phòng
+- Báo lại; giải thử thách để tắt chuông
+- Hỗ trợ ngày nghỉ, buổi học bù và nhắc lịch tối hôm trước
 
-Ảnh dùng dữ liệu minh họa trên máy ảo.
+| Chọn lịch | Kiểm tra bản nháp | Chuông reo |
+|---|---|---|
+| <img src="docs/images/timetable-room.png" width="260" alt="Thời khóa biểu mẫu"> | <img src="docs/images/ocr-draft.png" width="260" alt="Bản nháp OCR"> | <img src="docs/images/ringing-preview.png" width="260" alt="Màn hình chuông reo"> |
 
-## Chạy dự án
+Ảnh minh họa dùng dữ liệu thử trên máy ảo.
 
-1. Mở thư mục gốc bằng Android Studio và đồng bộ Gradle.
-2. Cài Android SDK Platform 37 nếu máy chưa có. Dùng JDK tương thích với Gradle 9.3.1 và Android Gradle Plugin 9.1.1, chẳng hạn JDK 21.
-3. Chọn máy ảo hoặc điện thoại Android và chạy module app.
+## Cài đặt
 
-Trên Windows có thể chạy
+Tải APK tại mục [Releases](https://github.com/htphuc-dev/classwake-android/releases). Yêu cầu Android 7.0 trở lên.
 
-```powershell
-.\gradlew.bat assembleDebug testDebugUnitTest
-```
+## Giới hạn hiện tại
 
-APK debug nằm ở app/build/outputs/apk/debug/app-debug.apk sau khi build thành công.
+- Đọc ảnh mới được thử với mẫu minh họa; cần kiểm tra thêm với thời khóa biểu thực tế của trường
+- Chưa kiểm tra đầy đủ trên nhiều điện thoại thật
 
-## Công nghệ
+## Quyền riêng tư
 
-Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel và StateFlow. Cấu hình dùng Gradle Kotlin DSL. SDK và đường dẫn cục bộ được thiết lập bằng Android Studio hoặc local.properties.
+Xem [PRIVACY.md](PRIVACY.md). Việc nhận diện ảnh chạy trên thiết bị; luôn kiểm tra và xác nhận bản nháp trước khi lưu lịch.
 
-## Tài liệu
+## Dành cho nhà phát triển
 
-- [Đặc tả](docs/requirements.md)
-- [Quy tắc nghiệp vụ](docs/business-rules.md)
-- [Màn hình và luồng](docs/screens-and-flows.md)
-- [Kiến trúc](docs/architecture.md)
-- [Dữ liệu](docs/data-model.md)
-- [Nguyên lý hoạt động](docs/system-behavior.md)
-- [Kế hoạch](docs/implementation-plan.md)
-- [Kiểm thử](docs/testing-plan.md)
-- [Prompt AI Studio đã gửi](docs/ai-studio-prompts.md)
-- [Hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md)
-- [Kết quả xác nhận](docs/verification.md)
-- [Prompt khởi tạo](docs/scaffold-prompt.md)
-- [Nhật ký](nhatky.md)
+Dự án dùng Kotlin, Jetpack Compose, Room và ML Kit Text Recognition.
 
-## Tác giả
+Build APK debug và chạy unit test trên Windows:
 
-Bổ sung họ tên, MSSV và lớp trước khi nộp bài.
+    .\gradlew.bat assembleDebug testDebugUnitTest
 
-## Giấy phép
+APK debug được tạo tại app/build/outputs/apk/debug/app-debug.apk.
 
-[MIT](LICENSE)
+Đọc thêm [hướng dẫn phát triển](docs/development.md), [kiến trúc](docs/architecture.md) và [hướng dẫn sử dụng](docs/user-guide.md). GitHub Actions tự build và chạy unit test khi có push hoặc pull request.
 
+## Lộ trình
 
+- [ ] Hỗ trợ và xác minh với mẫu thời khóa biểu thật
+- [ ] Kiểm tra khôi phục chuông sau khi khởi động lại và trước khi mở khóa máy
 
+## Liên hệ · Giấy phép MIT
 
-Quy tắc nhập lịch theo tuần và nhắc cập nhật được mô tả tại [Lịch học theo khoảng ngày](docs/weekly-timetable-rules.md).
+- **Tác giả:** Hoàng Trường Phúc-K235480106055
+- **Gmail:** [gdphuc3999@gmail.com](mailto:gdphuc3999@gmail.com)
+**Góp ý / báo lỗi:** [GitHub Issues](https://github.com/htphuc-dev/classwake-android/issues)
+
+Dự án dùng giấy phép [MIT](LICENSE).

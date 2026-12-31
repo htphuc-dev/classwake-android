@@ -59,7 +59,7 @@
     <string name="about_feedback_button">Feedback / issues on GitHub</string>
     <string name="about_open_link_error">No browser app found to open this link.</string>
     <string name="about_contact_title">Developer &amp; contact</string>
-    <string name="about_contact_body">ClassWake is maintained in the public GitHub repository (htphuc-dev/classwake-android). No direct contact email is configured in this build; please submit feedback or issues on GitHub Issues below.</string>
+    <string name="about_contact_body">Author: Hoàng Trường Phúc-K235480106055. Gmail: gdphuc3999@gmail.com. Feedback or issues: GitHub Issues (htphuc-dev/classwake-android).</string>
     <string name="about_guide_title">Quick guide</string>
     <string name="about_guide_body">1. Go to Schedule → Import from image to pick a timetable photo using the Android Photo Picker.\n2. Carefully review the draft (subject, day, time, room, campus, week rule) and edit any field before confirming.\n3. When prompted, grant Notifications, Exact Alarms (and Full-Screen Intent on Android 14+ if requested) so alarms and reminders work properly.</string>
     <string name="about_warnings_title">Important notes</string>
@@ -67,7 +67,7 @@
     <string name="about_licenses_title">Open-source licenses &amp; libraries</string>
     <string name="about_licenses_body">• ClassWake: MIT License (see the project GitHub repository).\n• Be Vietnam Pro and JetBrains Mono fonts: SIL Open Font License 1.1.\n• AndroidX &amp; Jetpack Compose (Core, Activity, Compose, Lifecycle, Navigation, Room, WorkManager, ExifInterface): Apache License 2.0.\n• Kotlin Coroutines: Apache License 2.0.\n• Coil Compose (2.7.0): Apache License 2.0.\n• Google ML Kit Text Recognition (16.0.1): Google ML Kit Terms of Service (proprietary SDK, not open source).</string>
     <string name="privacy_draft_notice">In-app draft — not claimed to be publicly published or ready for Google Play release.</string>
-    <string name="privacy_updated_label">Last updated: [Project owner to fill in date before release]</string>
+    <string name="privacy_updated_label">Last updated: 31 December 2026</string>
     <string name="privacy_section_images_title">1. Timetable images &amp; OCR</string>
     <string name="privacy_section_images_body">Images are selected using the Android Photo Picker (no broad media/storage permission required). Images are decoded temporarily in memory (RAM) for preview and on-device text recognition; the app does not save images to app storage, does not store them in the database, and does not upload them to its own server. Preview bitmaps are recycled when leaving the import screen.</string>
     <string name="privacy_section_storage_title">2. Local data &amp; purpose</string>
@@ -83,7 +83,7 @@
     <string name="privacy_section_delete_title">7. Data deletion &amp; uninstall</string>
     <string name="privacy_section_delete_body">The “Clear timetable” action deletes classes, holidays, makeup classes, alarm overrides, and muted sessions, cancels scheduled alarms, and re-syncs reminders. It currently does not delete campuses, semester config, wake profile, reminder settings, checklists, or SharedPreferences. Uninstalling or clearing app storage removes local data from the device, though Android backups may persist depending on system settings.</string>
     <string name="privacy_section_contact_title">8. Contact</string>
-    <string name="privacy_section_contact_body">No direct contact email is configured in this app. You can send feedback or questions via GitHub Issues below.\nEmail placeholder: [Project owner to add before release]</string>
+    <string name="privacy_section_contact_body">Project owner: Hoàng Trường Phúc-K235480106055. Gmail: gdphuc3999@gmail.com. Feedback or questions: GitHub Issues (htphuc-dev/classwake-android).</string>
 <string name="ringing_notification_title">Time for class! %1$s</string><string name="ringing_view_session">View all classes</string><string name="ringing_session_title">Session timetable</string>
     <string name="ringing_challenge_loading">Loading dismissal settings…</string>
     <string name="import_date_title">Schedule date range</string>

@@ -2,10 +2,11 @@
 
 > **Lưu ý phát hành:** Đây là bản nháp chính sách quyền riêng tư đồng bộ với nội dung hiển thị trong ứng dụng ClassWake (`com.classwake.app`, phiên bản `0.1.0`). Chính sách này **chưa được xác nhận đăng công khai** và **không tuyên bố ứng dụng đã sẵn sàng phát hành trên Google Play**.
 
-- **Ngày cập nhật:** `[Chủ dự án cần điền ngày cập nhật trước khi phát hành]`
+- **Ngày cập nhật:** `31/12/2026`
+- **Chủ dự án:** Hoàng Trường Phúc-K235480106055
 - **Ứng dụng:** ClassWake (`com.classwake.app`)
 - **Trang góp ý / báo lỗi:** https://github.com/htphuc-dev/classwake-android/issues
-- **Email liên hệ trực tiếp:** `[Chủ dự án cần bổ sung email liên hệ trước khi phát hành]`
+- **Email liên hệ trực tiếp:** `gdphuc3999@gmail.com`
 
 ---
 
@@ -88,7 +89,7 @@ Dựa trên mã nguồn và cấu hình thư viện đang kích hoạt của d�
 ## 8. Liên hệ và góp ý
 
 - **Trang góp ý / báo lỗi GitHub Issues:** https://github.com/htphuc-dev/classwake-android/issues
-- **Email liên hệ trực tiếp:** `[Chủ dự án cần bổ sung email liên hệ trước khi phát hành]`
+- **Email liên hệ trực tiếp:** `gdphuc3999@gmail.com`
 
 ---
 
