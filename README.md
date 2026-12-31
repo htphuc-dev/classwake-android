@@ -139,10 +139,6 @@ Lệnh build riêng APK là `assembleDebug`; lệnh chạy unit test là `testDe
 
 GitHub Actions tự build APK và chạy unit test khi có push hoặc pull request vào `main`.
 
-## Lộ trình
-
-- [ ] Hỗ trợ và xác minh với mẫu thời khóa biểu thật
-- [ ] Kiểm tra khôi phục chuông sau khi khởi động lại và trước khi mở khóa máy
 
 ## Liên hệ · Giấy phép MIT
 
