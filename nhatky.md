@@ -129,10 +129,16 @@ AI Studio đã sửa việc lưu danh sách đồ rỗng và kiểm tra lại gi
 
 Trên máy ảo đã kiểm tra nhận ảnh minh họa, sửa và xác nhận lưu vào Room, sau đó xóa mục thử. Đã nhận thông báo nhắc tối và chạm mở lịch ngày mai. Đã thử chuông khi khóa màn hình và báo lại. Đã tắt báo thức tự động trên máy ảo sau thử nghiệm để tránh chuông từ lịch mẫu.
 
-Ảnh trường thật chưa có. Chưa xác nhận trên điện thoại thật, sau khởi động lại và trong chế độ tiết kiệm pin. Nhắc qua WorkManager có thể trễ. Ngày học gốc của buổi học bù hiện dùng làm ghi chú, cần nhập ngày nghỉ hoặc tắt buổi gốc nếu muốn hủy chuông tương ứng.
+## Giai đoạn 8 — Cải thiện nhập thời khóa biểu từ ảnh
 
-### Trạng thái kiểm tra mới nhất
+Đã thử ảnh thời khóa biểu thực tế trên máy ảo. Sau khi điều chỉnh cách giữ độ phân giải, dò hàng tiêu đề theo vị trí, gom các dòng thuộc cùng ô và nhận dạng mốc giờ, kết quả đã gom được các dòng tên môn, mã môn, phòng và giảng viên tốt hơn. Tiêu đề thứ lặp ở cuối ảnh và định dạng giờ có ký hiệu mũi tên cũng được xử lý trong parser.
 
-CI trên GitHub cho commit `811cd07` đã build được APK nhưng bước `testDebugUnitTest` còn đỏ: 49 test chạy, 2 UI test About/Privacy thất bại. Vì vậy con số 39 test đạt ở trên là kết quả lịch sử trước khi thêm hai UI test này, không phải kết quả CI mới nhất. Hiện mục Releases chưa có APK đính kèm.
+Ảnh thử mới cho thấy các môn đã gom thành ít mục hơn, nhưng phần ngày cụ thể trong ngoặc ở tiêu đề bảng chưa được nhập vào lịch. Dữ liệu lớp hiện được lưu theo thứ trong tuần; vì vậy lịch Thứ Tư có thể hiện ở nhiều tuần. Cần chốt lịch nhập từ ảnh sẽ lặp hàng tuần hay chỉ áp dụng trong tuần ghi trên ảnh trước khi thay đổi hành vi này.
+
+### Trạng thái kiểm tra và phát hành mới nhất
+
+- Theo ảnh GitHub mới nhất do chủ dự án cung cấp, commit `c65a5cf` (`fix: improve timetable OCR parsing`) có CI xanh `1/1`. Lỗi UI test ghi nhận ở commit `811cd07` đã được khắc phục; kết quả 49 test của commit đó là trạng thái cũ.
+- Chủ dự án xác nhận app đã hoàn thiện. Kết quả OCR trên máy ảo đã gom các mục tốt hơn. Ngày trong ngoặc ở tiêu đề ảnh vẫn chưa được nhập thành ngày riêng: lịch hiện lưu theo thứ và lặp hàng tuần.
+- Chủ dự án xác nhận GitHub Release `v0.1.1` đã được tạo với APK đính kèm để tải xuống. Tag `v0.1.1` trỏ tới commit `c65a5cf` (`fix: improve timetable OCR parsing`), có CI xanh `1/1`.
 
 Hướng dẫn kiểm tra nằm tại [hướng dẫn kiểm thử thủ công](docs/manual-test-guide.md).
